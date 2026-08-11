@@ -220,17 +220,27 @@
                 </Grid>
             </Grid>
 
-            <ToggleButton IsChecked="{Binding EnableXPath}"
-                          Style="{StaticResource RibbonToggleButtonStyle}">
-                <ButtonBase.ToolTip>
-                    <TextBlock>
-                        显示当前元素的 XPath。
-                    </TextBlock>
-                </ButtonBase.ToolTip>
-                <Viewbox Style="{StaticResource ViewBoxStyle}">
-                    <ContentControl Content="{StaticResource EnableXPathIcon}" />
-                </Viewbox>
-            </ToggleButton>
+            <Grid>
+                <Button Command="{Binding CopyXPathToClipboardCommand}"
+                        Style="{StaticResource RibbonButtonStyle}">
+                    <ButtonBase.ToolTip>
+                        <TextBlock>
+                            将当前元素的 XPath 复制到剪贴板。
+                        </TextBlock>
+                    </ButtonBase.ToolTip>
+                    <Viewbox Style="{StaticResource ViewBoxStyle}">
+                        <ContentControl Content="{StaticResource EnableXPathIcon}" />
+                    </Viewbox>
+                </Button>
+                <Grid x:Name="CopiedNotificationXPathGrid"
+                      Background="DarkBlue"
+                      Visibility="Collapsed">
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="White"
+                               Text="已复制。" />
+                </Grid>
+            </Grid>
         </StackPanel>
         <Grid>
             <Grid.Resources />
@@ -430,8 +440,7 @@
                       Grid.Column="2"
                       Margin="0,4"
                       Header="XPath"
-                      Style="{StaticResource GroupBoxStyle}"
-                      Visibility="{Binding EnableXPath, Converter={StaticResource BooleanToVisibilityConverter}}">
+                      Style="{StaticResource GroupBoxStyle}">
                 <TextBlock Text="{Binding SelectedItem.XPath, ElementName=TreeViewControl}" />
             </GroupBox>
         </Grid>

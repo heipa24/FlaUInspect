@@ -112,6 +112,28 @@ public class ProcessViewModel : ObservableObject {
                 _logger?.LogError(e.ToString());
             }
         });
+
+        CopyXPathToClipboardCommand = new AsyncRelayCommand(async () => {
+            ElementViewModel? selectedItem = SelectedItem;
+
+            if (selectedItem?.AutomationElement == null) {
+                return;
+            }
+
+            try {
+                // GetXPathToElement 是重量级操作(多次调用 UI Automation),放到后台线程执行
+                string xPath = await Task.Run(() => selectedItem.XPath);
+
+                if (string.IsNullOrEmpty(xPath)) {
+                    return;
+                }
+
+                Clipboard.SetText(xPath);
+                CopiedNotificationXPathRequested?.Invoke();
+            } catch (Exception e) {
+                _logger?.LogError($"复制 XPath 失败: {e}");
+            }
+        });
     }
 
     public string? WindowTitle { get; }
@@ -167,6 +189,7 @@ public class ProcessViewModel : ObservableObject {
     public ICommand CaptureSelectedItemCommand { get; }
     public ICommand CurrentElementSaveStateCommand { get; }
     public ICommand CopyDetailsToClipboardCommand { get; }
+    public ICommand CopyXPathToClipboardCommand { get; }
 
     public bool EnableFocusTrackingMode {
         get => GetProperty<bool>();
@@ -213,6 +236,7 @@ public class ProcessViewModel : ObservableObject {
 
     public event Action? CopiedNotificationCurrentElementSaveStateRequested;
     public event Action CopiedNotificationRequested;
+    public event Action CopiedNotificationXPathRequested;
 
     public void Initialize() {
         _patternItemsFactory = new PatternItemsFactory(_automation);
