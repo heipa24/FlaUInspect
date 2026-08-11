@@ -49,7 +49,7 @@ public class ElementViewModel : ObservableObject {
     public string XPath => AutomationElement == null ? string.Empty : Debug.GetXPathToElement(AutomationElement);
 
     public override string ToString() {
-        return $"{Name} [{ControlType}] : {AutomationId}";
+        return $"{Name} [{Translation.TranslateTechnicalName(ControlType.ToString())}] : {AutomationId}";
     }
 
     public List<ElementViewModel> LoadChildren() {

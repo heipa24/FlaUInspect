@@ -56,6 +56,8 @@
             <converters:IntToVisibilityConverter x:Key="IntToVisibilityConverter" />
             <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
             <converters:IndentConverter x:Key="IndentConverter" />
+            <converters:TranslateConverter x:Key="TranslateNameConverter" />
+            <converters:TranslateConverter x:Key="TranslateValueConverter" />
 
             <Style x:Key="RibbonButtonStyle"
                    BasedOn="{StaticResource {x:Type Button}}"
@@ -110,7 +112,7 @@
 
             <Button Command="{Binding RefreshCommand}"
                     Style="{StaticResource RibbonButtonStyle}"
-                    ToolTip="Refresh. Reload the UI Automation tree">
+                    ToolTip="刷新。重新加载 UI 自动化树">
                 <Viewbox Style="{StaticResource ViewBoxStyle}">
                     <ContentControl Content="{StaticResource RefreshIcon}" />
                 </Viewbox>
@@ -125,8 +127,8 @@
                          Style="{StaticResource ProcessRadioButtonStyle}">
                 <ButtonBase.ToolTip>
                     <TextBlock>
-                        Enable HoverMode (use Ctrl).<LineBreak />
-                        To select control press and hold Ctrl button place mouse cursor over a coltrol.</TextBlock>
+                        启用悬停模式（按住 Ctrl）。<LineBreak />
+                        按住 Ctrl 键并将鼠标悬停在控件上即可选中控件。</TextBlock>
                 </ButtonBase.ToolTip>
                 <Viewbox Style="{StaticResource ViewBoxStyle}">
                     <ContentControl Content="{StaticResource HighLightSelectionModeIcon}" />
@@ -138,8 +140,8 @@
                          Style="{StaticResource ProcessRadioButtonStyle}">
                 <ButtonBase.ToolTip>
                     <TextBlock>
-                        Enable Select Mode.<LineBreak />
-                        Highlight selected control.</TextBlock>
+                        启用选择模式。<LineBreak />
+                        高亮显示选中的控件。</TextBlock>
                 </ButtonBase.ToolTip>
                 <Viewbox Style="{StaticResource ViewBoxStyle}">
                     <ContentControl Content="{StaticResource EnableHoverModeIcon}" />
@@ -150,8 +152,8 @@
                          Style="{StaticResource ProcessRadioButtonStyle}">
                 <ButtonBase.ToolTip>
                     <TextBlock>
-                        Focus Tracking.<LineBreak />
-                        The focused control will be selected in tree.</TextBlock>
+                        焦点跟踪。<LineBreak />
+                        聚焦的控件将在树中被选中。</TextBlock>
                 </ButtonBase.ToolTip>
                 <Viewbox Style="{StaticResource ViewBoxStyle}">
                     <ContentControl Content="{StaticResource EnableFocusTrackingModeIcon}" />
@@ -166,8 +168,8 @@
                     Style="{StaticResource RibbonButtonStyle}">
                 <ButtonBase.ToolTip>
                     <TextBlock>
-                        Capture selected item.<LineBreak />
-                        Export to PNG file.</TextBlock>
+                        捕获选中项。<LineBreak />
+                        导出为 PNG 文件。</TextBlock>
                 </ButtonBase.ToolTip>
                 <Viewbox>
                     <ContentControl Content="{StaticResource CaptureSelectedItemIcon}" />
@@ -179,8 +181,8 @@
                         Style="{StaticResource RibbonButtonStyle}">
                     <ButtonBase.ToolTip>
                         <TextBlock>
-                            Get current element state.<LineBreak />
-                            Copy state of current element to clipboard.</TextBlock>
+                            获取当前元素状态。<LineBreak />
+                            将当前元素状态复制到剪贴板。</TextBlock>
                     </ButtonBase.ToolTip>
                     <Viewbox>
                         <ContentControl Content="{StaticResource GetStateIcon}" />
@@ -192,14 +194,14 @@
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                Foreground="White"
-                               Text="Copied." />
+                               Text="已复制。" />
                 </Grid>
             </Grid>
 
             <Grid>
                 <Button Command="{Binding CopyDetailsToClipboardCommand}"
                         Style="{StaticResource RibbonButtonStyle}"
-                        ToolTip="Copy current element state to clipboard">
+                        ToolTip="将当前元素状态复制到剪贴板">
                     <StackPanel Orientation="Vertical">
                         <Viewbox Width="20"
                                  Height="20"
@@ -214,7 +216,7 @@
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                Foreground="White"
-                               Text="Copied." />
+                               Text="已复制。" />
                 </Grid>
             </Grid>
 
@@ -222,7 +224,7 @@
                           Style="{StaticResource RibbonToggleButtonStyle}">
                 <ButtonBase.ToolTip>
                     <TextBlock>
-                        Display XPath to the current element.
+                        显示当前元素的 XPath。
                     </TextBlock>
                 </ButtonBase.ToolTip>
                 <Viewbox Style="{StaticResource ViewBoxStyle}">
@@ -245,7 +247,7 @@
             <GroupBox Grid.Row="0"
                       Grid.RowSpan="2"
                       Grid.Column="0"
-                      Header="Elements"
+                      Header="元素"
                       Style="{StaticResource GroupBoxStyle}">
                 <Grid>
                     <ListView x:Name="TreeViewControl"
@@ -278,7 +280,8 @@
                                                ToolTip="{Binding}">
                                         <TextBlock.Text>
                                             <MultiBinding StringFormat="{}{0} &quot;{1}&quot; &quot;{2}&quot;">
-                                                <Binding Path="ControlType" />
+                                                <Binding Path="ControlType"
+                                                         Converter="{StaticResource TranslateNameConverter}" />
                                                 <Binding Path="Name" />
                                                 <Binding Path="AutomationId" />
                                             </MultiBinding>
@@ -291,7 +294,7 @@
 
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               Text="Loading ..."
+                               Text="正在加载 ..."
                                Visibility="{Binding Elements.Count, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter=EqualsZero}" />
                 </Grid>
             </GroupBox>
@@ -304,7 +307,7 @@
 
             <GroupBox Grid.Row="0"
                       Grid.Column="2"
-                      Header="Details"
+                      Header="详细信息"
                       Style="{StaticResource GroupBoxStyle}">
                 <DockPanel LastChildFill="True">
 
@@ -329,7 +332,7 @@
                                                             </Viewbox>
                                                             <TextBlock VerticalAlignment="Center"
                                                                        FontWeight="Bold"
-                                                                       Text="{Binding PatternName}" />
+                                                                       Text="{Binding PatternName, Converter={StaticResource TranslateNameConverter}}" />
                                                         </DockPanel>
                                                     </Expander.Header>
                                                     <ItemsControl AlternationCount="2"
@@ -356,13 +359,13 @@
                                                                         </Grid.ColumnDefinitions>
                                                                         <TextBox Grid.Column="0"
                                                                                  IsReadOnly="True"
-                                                                                 Text="{Binding Key}">
+                                                                                 Text="{Binding Key, Converter={StaticResource TranslateNameConverter}}">
                                                                             <TextBox.Style>
                                                                                 <Style BasedOn="{StaticResource SelectableLabel}"
                                                                                        TargetType="{x:Type TextBox}">
                                                                                     <Style.Triggers>
-                                                                                        <DataTrigger Binding="{Binding Value}"
-                                                                                                     Value="Yes">
+                                                                                        <DataTrigger Binding="{Binding Value, Converter={StaticResource TranslateValueConverter}}"
+                                                                                                     Value="是(Yes)">
                                                                                             <Setter Property="FontWeight" Value="Bold" />
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
@@ -372,14 +375,14 @@
                                                                         <TextBox Grid.Column="1"
                                                                                  Margin="5,0,0,0"
                                                                                  IsReadOnly="True"
-                                                                                 Text="{Binding Value}"
+                                                                                 Text="{Binding Value, Converter={StaticResource TranslateValueConverter}}"
                                                                                  TextWrapping="Wrap">
                                                                             <TextBox.Style>
                                                                                 <Style BasedOn="{StaticResource SelectableLabel}"
                                                                                        TargetType="{x:Type TextBox}">
                                                                                     <Style.Triggers>
-                                                                                        <DataTrigger Binding="{Binding Value}"
-                                                                                                     Value="Yes">
+                                                                                        <DataTrigger Binding="{Binding Value, Converter={StaticResource TranslateValueConverter}}"
+                                                                                                     Value="是(Yes)">
                                                                                             <Setter Property="TextBox.Foreground" Value="Green" />
                                                                                             <Setter Property="FontWeight" Value="Bold" />
                                                                                         </DataTrigger>
@@ -389,7 +392,7 @@
                                                                         </TextBox>
                                                                         <Button Grid.Column="1"
                                                                                 Click="InvokePatternActionHandler"
-                                                                                Content="{Binding Value}">
+                                                                                Content="{Binding Value, Converter={StaticResource TranslateValueConverter}}">
                                                                             <Button.Style>
                                                                                 <Style TargetType="{x:Type Button}">
                                                                                     <Setter Property="Visibility" Value="Hidden" />
@@ -416,7 +419,7 @@
                         </DockPanel>
                         <TextBlock HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
-                                   Text="Select item in tree ..."
+                                   Text="在树中选择项 ..."
                                    Visibility="{Binding Elements.Count, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter=EqualsZero}" />
                     </Grid>
                 </DockPanel>

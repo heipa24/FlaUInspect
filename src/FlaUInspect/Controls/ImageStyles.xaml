@@ -13,187 +13,187 @@
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Button}">
                 <Setter Property="Content" Value="{StaticResource Button}" />
-                <Setter Property="ToolTip" Value="Button" />
+                <Setter Property="ToolTip" Value="按钮(Button)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Calendar}">
                 <Setter Property="Content" Value="{StaticResource Calendar}" />
-                <Setter Property="ToolTip" Value="Calendar" />
+                <Setter Property="ToolTip" Value="日历(Calendar)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.CheckBox}">
                 <Setter Property="Content" Value="{StaticResource CheckBox}" />
-                <Setter Property="ToolTip" Value="CheckBox" />
+                <Setter Property="ToolTip" Value="复选框(CheckBox)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.ComboBox}">
                 <Setter Property="Content" Value="{StaticResource ComboBox}" />
-                <Setter Property="ToolTip" Value="ComboBox" />
+                <Setter Property="ToolTip" Value="组合框(ComboBox)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Custom}">
                 <Setter Property="Content" Value="{StaticResource Custom}" />
-                <Setter Property="ToolTip" Value="Custom" />
+                <Setter Property="ToolTip" Value="自定义(Custom)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.DataGrid}">
                 <Setter Property="Content" Value="{StaticResource DataGrid}" />
-                <Setter Property="ToolTip" Value="DataGrid" />
+                <Setter Property="ToolTip" Value="数据网格(DataGrid)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.DataItem}">
                 <Setter Property="Content" Value="{StaticResource Item}" />
-                <Setter Property="ToolTip" Value="DataItem" />
+                <Setter Property="ToolTip" Value="数据项(DataItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Document}">
                 <Setter Property="Content" Value="{StaticResource Document}" />
-                <Setter Property="ToolTip" Value="Document" />
+                <Setter Property="ToolTip" Value="文档(Document)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Edit}">
                 <Setter Property="Content" Value="{StaticResource Edit}" />
-                <Setter Property="ToolTip" Value="Edit" />
+                <Setter Property="ToolTip" Value="编辑框(Edit)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Group}">
                 <Setter Property="Content" Value="{StaticResource Group}" />
-                <Setter Property="ToolTip" Value="Group" />
+                <Setter Property="ToolTip" Value="组(Group)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Header}">
                 <Setter Property="Content" Value="{StaticResource Header}" />
-                <Setter Property="ToolTip" Value="Header" />
+                <Setter Property="ToolTip" Value="标题(Header)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.HeaderItem}">
                 <Setter Property="Content" Value="{StaticResource HeaderItem}" />
-                <Setter Property="ToolTip" Value="HeaderItem" />
+                <Setter Property="ToolTip" Value="标题项(HeaderItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Hyperlink}">
                 <Setter Property="Content" Value="{StaticResource HyperLink}" />
-                <Setter Property="ToolTip" Value="Hyperlink" />
+                <Setter Property="ToolTip" Value="超链接(Hyperlink)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Image}">
                 <Setter Property="Content" Value="{StaticResource Image}" />
-                <Setter Property="ToolTip" Value="Image" />
+                <Setter Property="ToolTip" Value="图像(Image)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.List}">
                 <Setter Property="Content" Value="{StaticResource List}" />
-                <Setter Property="ToolTip" Value="List" />
+                <Setter Property="ToolTip" Value="列表(List)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.ListItem}">
                 <Setter Property="Content" Value="{StaticResource Item}" />
-                <Setter Property="ToolTip" Value="ListItem" />
+                <Setter Property="ToolTip" Value="列表项(ListItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Menu}">
                 <Setter Property="Content" Value="{StaticResource Menu}" />
-                <Setter Property="ToolTip" Value="Menu" />
+                <Setter Property="ToolTip" Value="菜单(Menu)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.MenuBar}">
                 <Setter Property="Content" Value="{StaticResource Menu}" />
-                <Setter Property="ToolTip" Value="MenuBar" />
+                <Setter Property="ToolTip" Value="菜单栏(MenuBar)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.MenuItem}">
                 <Setter Property="Content" Value="{StaticResource MenuItem}" />
-                <Setter Property="ToolTip" Value="MenuItem" />
+                <Setter Property="ToolTip" Value="菜单项(MenuItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Pane}">
                 <Setter Property="Content" Value="{StaticResource Pane}" />
-                <Setter Property="ToolTip" Value="Pane" />
+                <Setter Property="ToolTip" Value="窗格(Pane)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.ProgressBar}">
                 <Setter Property="Content" Value="{StaticResource ProgressBar}" />
-                <Setter Property="ToolTip" Value="ProgressBar" />
+                <Setter Property="ToolTip" Value="进度条(ProgressBar)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.RadioButton}">
                 <Setter Property="Content" Value="{StaticResource RadioButton}" />
-                <Setter Property="ToolTip" Value="RadioButton" />
+                <Setter Property="ToolTip" Value="单选按钮(RadioButton)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.ScrollBar}">
                 <Setter Property="Content" Value="{StaticResource ScrollBar}" />
-                <Setter Property="ToolTip" Value="ScrollBar" />
+                <Setter Property="ToolTip" Value="滚动条(ScrollBar)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Slider}">
                 <Setter Property="Content" Value="{StaticResource Slider}" />
-                <Setter Property="ToolTip" Value="Slider" />
+                <Setter Property="ToolTip" Value="滑块(Slider)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Spinner}">
                 <Setter Property="Content" Value="{StaticResource Spinner}" />
-                <Setter Property="ToolTip" Value="Spinner" />
+                <Setter Property="ToolTip" Value="数值调节钮(Spinner)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.SplitButton}">
                 <Setter Property="Content" Value="{StaticResource SplitButton}" />
-                <Setter Property="ToolTip" Value="SplitButton" />
+                <Setter Property="ToolTip" Value="拆分按钮(SplitButton)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.StatusBar}">
                 <Setter Property="Content" Value="{StaticResource StatusBar}" />
-                <Setter Property="ToolTip" Value="StatusBar" />
+                <Setter Property="ToolTip" Value="状态栏(StatusBar)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Tab}">
                 <Setter Property="Content" Value="{StaticResource Tab}" />
-                <Setter Property="ToolTip" Value="Tab" />
+                <Setter Property="ToolTip" Value="选项卡(Tab)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.TabItem}">
                 <Setter Property="Content" Value="{StaticResource Item}" />
-                <Setter Property="ToolTip" Value="TabItem" />
+                <Setter Property="ToolTip" Value="选项卡项(TabItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Text}">
                 <Setter Property="Content" Value="{StaticResource Text}" />
-                <Setter Property="ToolTip" Value="Text" />
+                <Setter Property="ToolTip" Value="文本(Text)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Thumb}">
                 <Setter Property="Content" Value="{StaticResource Thumb}" />
-                <Setter Property="ToolTip" Value="Thumb" />
+                <Setter Property="ToolTip" Value="滑块(Thumb)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.TitleBar}">
                 <Setter Property="Content" Value="{StaticResource TitleBar}" />
-                <Setter Property="ToolTip" Value="TitleBar" />
+                <Setter Property="ToolTip" Value="标题栏(TitleBar)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.ToolBar}">
                 <Setter Property="Content" Value="{StaticResource ToolBar}" />
-                <Setter Property="ToolTip" Value="ToolBar" />
+                <Setter Property="ToolTip" Value="工具栏(ToolBar)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.ToolTip}">
                 <Setter Property="Content" Value="{StaticResource ToolTip}" />
-                <Setter Property="ToolTip" Value="ToolTip" />
+                <Setter Property="ToolTip" Value="工具提示(ToolTip)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Tree}">
                 <Setter Property="Content" Value="{StaticResource Tree}" />
-                <Setter Property="ToolTip" Value="Tree" />
+                <Setter Property="ToolTip" Value="树(Tree)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.TreeItem}">
                 <Setter Property="Content" Value="{StaticResource Item}" />
-                <Setter Property="ToolTip" Value="TreeItem" />
+                <Setter Property="ToolTip" Value="树项(TreeItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Window}">
                 <Setter Property="Content" Value="{StaticResource Window}" />
-                <Setter Property="ToolTip" Value="Window" />
+                <Setter Property="ToolTip" Value="窗口(Window)" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -206,182 +206,182 @@
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Identification">
                 <Setter Property="Content" Value="{StaticResource Identification}" />
-                <Setter Property="ToolTip" Value="Identification" />
+                <Setter Property="ToolTip" Value="标识(Identification)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Details">
                 <Setter Property="Content" Value="{StaticResource Details}" />
-                <Setter Property="ToolTip" Value="Details" />
+                <Setter Property="ToolTip" Value="详细信息(Details)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Pattern Support">
                 <Setter Property="Content" Value="{StaticResource Pattern}" />
-                <Setter Property="ToolTip" Value="Pattern Support" />
+                <Setter Property="ToolTip" Value="模式支持(Pattern Support)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="GridItem">
                 <Setter Property="Content" Value="{StaticResource GridItem}" />
-                <Setter Property="ToolTip" Value="Grid Item" />
+                <Setter Property="ToolTip" Value="网格项(GridItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Grid">
                 <Setter Property="Content" Value="{StaticResource Grid}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="网格(Grid)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="LegacyIAccessible">
                 <Setter Property="Content" Value="{StaticResource Legacy}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="旧版 IAccessible(LegacyIAccessible)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Window">
                 <Setter Property="Content" Value="{StaticResource Windows}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="窗口(Window)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Annotation">
                 <Setter Property="Content" Value="{StaticResource Annotation}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="批注(Annotation)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Dock">
                 <Setter Property="Content" Value="{StaticResource Dock}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="停靠(Dock)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Drag">
                 <Setter Property="Content" Value="{StaticResource Drag}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="拖拽(Drag)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="DropTarget">
                 <Setter Property="Content" Value="{StaticResource DropTarget}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="放置目标(DropTarget)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="ExpandCollapse">
                 <Setter Property="Content" Value="{StaticResource Expand}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="展开/折叠(ExpandCollapse)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Invoke">
                 <Setter Property="Content" Value="{StaticResource Invoke}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="调用(Invoke)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="ItemContainer">
                 <Setter Property="Content" Value="{StaticResource ItemContainer}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="项容器(ItemContainer)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="MultipleView">
                 <Setter Property="Content" Value="{StaticResource MultipleView}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="多视图(MultipleView)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="RangeValue">
                 <Setter Property="Content" Value="{StaticResource Range}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="范围值(RangeValue)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Scroll">
                 <Setter Property="Content" Value="{StaticResource Scroll}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="滚动(Scroll)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="ScrollItem">
                 <Setter Property="Content" Value="{StaticResource Scroll}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="滚动项(ScrollItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Selection">
                 <Setter Property="Content" Value="{StaticResource Selection}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="选择项(Selection)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="SelectionItem">
                 <Setter Property="Content" Value="{StaticResource SelectItem}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="选择项(SelectionItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="SpreadsheetItem">
                 <Setter Property="Content" Value="{StaticResource SpreadSheet}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="电子表格项(SpreadsheetItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Spreadsheet">
                 <Setter Property="Content" Value="{StaticResource SpreadSheetItem}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="电子表格(Spreadsheet)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Styles">
                 <Setter Property="Content" Value="{StaticResource Style}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="样式(Styles)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="SynchronizedInput">
                 <Setter Property="Content" Value="{StaticResource SynchronizedInput}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="同步输入(SynchronizedInput)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Text">
                 <Setter Property="Content" Value="{StaticResource Text}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="文本(Text)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="TextChild">
                 <Setter Property="Content" Value="{StaticResource Text}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="文本子项(TextChild)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="TextEdit">
                 <Setter Property="Content" Value="{StaticResource Text}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="文本编辑(TextEdit)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Text2">
                 <Setter Property="Content" Value="{StaticResource Text}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="文本(Text2)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Toggle">
                 <Setter Property="Content" Value="{StaticResource Toggle}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="切换(Toggle)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Transform">
                 <Setter Property="Content" Value="{StaticResource Transform}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="变换(Transform)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Transform2">
                 <Setter Property="Content" Value="{StaticResource Transform}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="变换(Transform2)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Value">
                 <Setter Property="Content" Value="{StaticResource Value}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="值(Value)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="VirtualizedItem">
                 <Setter Property="Content" Value="{StaticResource VirtualizedItem}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="虚拟化项(VirtualizedItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="Table">
                 <Setter Property="Content" Value="{StaticResource Table}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="表格(Table)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="TableItem">
                 <Setter Property="Content" Value="{StaticResource TabItem}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="表格项(TableItem)" />
             </DataTrigger>
             <DataTrigger Binding="{Binding PatternName}"
                          Value="ObjectModel">
                 <Setter Property="Content" Value="{StaticResource ObjectModel}" />
-                <Setter Property="ToolTip" Value="Grid" />
+                <Setter Property="ToolTip" Value="对象模型(ObjectModel)" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

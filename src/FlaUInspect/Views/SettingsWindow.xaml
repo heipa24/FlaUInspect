@@ -19,19 +19,19 @@
         <GroupBox Width="250"
                   Margin="8"
                   HorizontalAlignment="Left"
-                  Header="Theme"
+                  Header="主题"
                   Style="{StaticResource GroupBoxStyle}">
             <ComboBox ItemsSource="{Binding Themes}"
                       SelectedItem="{Binding Settings.Current.Theme}" />
         </GroupBox>
         <WrapPanel>
-            <GroupBox Header="Application pick overlay">
+            <GroupBox Header="应用拾取覆盖层">
                 <local:OverlayView DataContext="{Binding Settings.Current.PickOverlay}" />
             </GroupBox>
-            <GroupBox Header="Hover overlay">
+            <GroupBox Header="悬停覆盖层">
                 <local:OverlayView DataContext="{Binding Settings.Current.HoverOverlay}" />
             </GroupBox>
-            <GroupBox Header="Selection overlay">
+            <GroupBox Header="选择覆盖层">
                 <local:OverlayView DataContext="{Binding Settings.Current.SelectionOverlay}" />
             </GroupBox>
         </WrapPanel>

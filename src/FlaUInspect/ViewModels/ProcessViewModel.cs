@@ -35,9 +35,9 @@ public class ProcessViewModel : ObservableObject {
 
         _trackHighlighterOverlay = CreateTrackHighlighterOverlay();
 
-        WindowTitle = $"Process: [{processId}] '{(processId != 0
-            ? _automation.FromHandle(mainWindowHandle)?.Properties.Name ?? "N/A"
-            : "Desktop")}'";
+        WindowTitle = $"进程: [{processId}] '{(processId != 0
+            ? _automation.FromHandle(mainWindowHandle)?.Properties.Name ?? "未知"
+            : "桌面")}'";
 
         HoverManager.AddListener(_windowHandle,
                                  x => {
@@ -58,7 +58,7 @@ public class ProcessViewModel : ObservableObject {
             }
             Bitmap capturedImage = SelectedItem.AutomationElement.Capture();
             SaveFileDialog saveDialog = new () {
-                Filter = "Png file (*.png)|*.png"
+                Filter = "PNG 文件 (*.png)|*.png"
             };
 
             if (saveDialog.ShowDialog() == true) {

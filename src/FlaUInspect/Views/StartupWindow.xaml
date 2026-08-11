@@ -44,18 +44,18 @@
                                 Padding="4"
                                 HorizontalAlignment="Left"
                                 Command="{Binding SettingCommand}"
-                                Content="Settings" />
+                                Content="设置" />
                         <Button Margin="8"
                                 Padding="4"
                                 HorizontalAlignment="Left"
                                 Command="{Binding AboutCommand}"
-                                Content="About" />
+                                Content="关于" />
                     </StackPanel>
                     <Button Margin="8"
                             Padding="4"
                             HorizontalAlignment="Right"
                             Click="CloseClick"
-                            Content="Close" />
+                            Content="关闭" />
                 </Grid>
             </StackPanel>
             <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource InvertBooleanConverter}}">
@@ -70,7 +70,7 @@
                     <Button Width="128"
                             HorizontalAlignment="Left"
                             Command="{Binding PickCommand}"
-                            Content="Find window"
+                            Content="查找窗口"
                             DockPanel.Dock="Top"
                             PreviewMouseDown="PickWindowButton_PreviewMouseDown" />
                     <Border Height="1"
@@ -84,7 +84,7 @@
                             <TextBlock VerticalAlignment="Center"
                                        DockPanel.Dock="Left"
                                        Foreground="{DynamicResource TextBrush}"
-                                       Text="Filter : " />
+                                       Text="筛选 : " />
                             <TextBox Height="24"
                                      Margin="8,0,0,0"
                                      Text="{Binding FilterProcess, UpdateSourceTrigger=PropertyChanged}" />
@@ -92,19 +92,19 @@
                         <Grid DockPanel.Dock="Bottom">
                             <CheckBox HorizontalAlignment="Left"
                                       VerticalAlignment="Center"
-                                      Content="Windowed only application"
+                                      Content="仅显示有窗口的应用程序"
                                       IsChecked="{Binding IsWindowedOnly}" />
                             <Button Margin="4"
                                     Padding="4"
                                     HorizontalAlignment="Right"
                                     Command="{Binding RefreshCommand}"
-                                    Content="Refresh" />
+                                    Content="刷新" />
                         </Grid>
                         <Border Height="1"
                                 Background="{DynamicResource PrimaryBorderBrush}"
                                 DockPanel.Dock="Bottom" />
                         <Grid DockPanel.Dock="Bottom">
-                            <TextBlock Text="Double click to open by selected UIA." />
+                            <TextBlock Text="双击使用所选 UIA 打开。" />
                         </Grid>
                         <Grid>
                             <ListBox x:Name="ProcessesListBox"
@@ -125,7 +125,7 @@
                             </ListBox>
                             <TextBlock HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       Text="Loading ..."
+                                       Text="正在加载 ..."
                                        Visibility="{Binding Processes.Count, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter=EqualsZero}" />
                         </Grid>
                     </DockPanel>
@@ -164,7 +164,7 @@
                                 </Viewbox>
                                 <TextBlock TextAlignment="Center">
                                     UIA2<LineBreak />
-                                    Uia2Icon</TextBlock>
+                                    使用 UIA2</TextBlock>
                             </StackPanel>
                         </Button>
                     </DockPanel>
@@ -185,7 +185,7 @@
                                 </Viewbox>
                                 <TextBlock TextAlignment="Center">
                                     UIA3<LineBreak />
-                                    Uia3Icon</TextBlock>
+                                    使用 UIA3</TextBlock>
                             </StackPanel>
                         </Button>
                     </DockPanel>

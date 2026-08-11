@@ -42,21 +42,21 @@
                            FontSize="14"
                            Text="Version 3.0.0" />
                 <TextBlock Margin="0,0,0,10"
-                           Text="FlaUInspect is a UI inspection tool built on top of FlaUI."
+                           Text="FlaUInspect 是一款基于 FlaUI 构建的 UI 检视工具。"
                            TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel HorizontalAlignment="Right"
                         VerticalAlignment="Bottom"
                         Orientation="Vertical">
                 <TextBlock HorizontalAlignment="Right"
-                           Text="by Roman Roemer" />
+                           Text="作者: Roman Roemer" />
                 <TextBlock HorizontalAlignment="Right"
                            FontSize="16"
-                           Text="by Kostiantyn Usenko {kDg}" />
+                           Text="作者: Kostiantyn Usenko {kDg}" />
                 <TextBlock Margin="0,8,0,0"
                            HorizontalAlignment="Right"
                            FontSize="14"
-                           Text="copyright FlaUI, 2026" />
+                           Text="版权所有 FlaUI, 2026" />
             </StackPanel>
         </Grid>
     </Grid>

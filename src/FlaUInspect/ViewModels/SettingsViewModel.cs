@@ -23,9 +23,9 @@ public class SettingsViewModel : ObservableObject, IDialogViewModel, ISettingVie
         _settingsService.Save(Settings.Current);
     }
 
-    public string Title { get; } = "Settings";
-    public string CloseButtonText { get; } = "Close";
-    public string SaveButtonText { get; } = "Save";
+    public string Title { get; } = "设置";
+    public string CloseButtonText { get; } = "关闭";
+    public string SaveButtonText { get; } = "保存";
     public bool IsSaveVisible { get; } = true;
     public bool IsCloseVisible { get; } = true;
 

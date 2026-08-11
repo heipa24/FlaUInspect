@@ -14,20 +14,20 @@
              mc:Ignorable="d">
     <DockPanel LastChildFill="True">
         <HeaderedContentControl DockPanel.Dock="Top"
-                                Header="Size">
+                                Header="大小">
             <TextBox Text="{Binding Size}" />
         </HeaderedContentControl>
         <HeaderedContentControl DockPanel.Dock="Top"
-                                Header="Margin">
+                                Header="边距">
             <TextBox Text="{Binding Margin}" />
         </HeaderedContentControl>
         <HeaderedContentControl DockPanel.Dock="Top"
-                                Header="Mode">
+                                Header="模式">
             <ComboBox ItemsSource="{Binding Path=DataContext.OverlayModes, RelativeSource={RelativeSource AncestorType=views:SettingsWindow}}"
                       SelectedItem="{Binding OverlayMode}" />
         </HeaderedContentControl>
         <HeaderedContentControl DockPanel.Dock="Bottom"
-                                Header="Overlay Color"
+                                Header="覆盖层颜色"
                                 Style="{StaticResource ScrollableHeaderedControl}">
             <!-- <controls:ColorPicker SelectedColor="{Binding OverlayColor}"/> -->
             <TextBox Text="{Binding OverlayColor}" />
