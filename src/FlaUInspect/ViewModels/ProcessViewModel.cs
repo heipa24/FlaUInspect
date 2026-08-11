@@ -83,7 +83,7 @@ public class ProcessViewModel : ObservableObject {
                     return exporter.Export(selectedItem);
                 });
 
-                Clipboard.SetText(exportedTree);
+                NativeClipboard.SetText(exportedTree);
                 CopiedNotificationCurrentElementSaveStateRequested?.Invoke();
             } catch (Exception e) {
                 _logger?.LogError($"复制当前元素状态失败: {e}");
@@ -106,7 +106,7 @@ public class ProcessViewModel : ObservableObject {
                 IElementDetailsExporter detailsExporter = new XmlElementDetailsExporter();
                 string details = detailsExporter.Export(ElementPatterns);
 
-                Clipboard.SetText(details);
+                NativeClipboard.SetText(details);
                 CopiedNotificationRequested?.Invoke();
             } catch (Exception e) {
                 _logger?.LogError(e.ToString());
@@ -128,7 +128,7 @@ public class ProcessViewModel : ObservableObject {
                     return;
                 }
 
-                Clipboard.SetText(xPath);
+                NativeClipboard.SetText(xPath);
                 CopiedNotificationXPathRequested?.Invoke();
             } catch (Exception e) {
                 _logger?.LogError($"复制 XPath 失败: {e}");
