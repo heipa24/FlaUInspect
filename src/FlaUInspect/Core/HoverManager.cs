@@ -50,7 +50,7 @@ public static class HoverManager {
                     return;
                 }
 
-                if (automationElement != null && (_hoveredElement == null || !automationElement.Equals(_hoveredElement))) {
+                if (automationElement != null && (_hoveredElement == null || !IsSameElement(automationElement, _hoveredElement))) {
                     _elementOverlay?.Dispose();
                     _hoveredElement = automationElement;
 
@@ -110,5 +110,57 @@ public static class HoverManager {
         _automationBase = automation;
         _logger = logger;
         _elementOverlayFunc = elementOverlayFunc;
+    }
+
+    private static bool IsSameElement(AutomationElement? a, AutomationElement? b) {
+        if (ReferenceEquals(a, b)) {
+            return true;
+        }
+
+        if (a == null || b == null) {
+            return false;
+        }
+
+        try {
+            if (a.Equals(b)) {
+                // FlaUI 的 Equals 对两个 RuntimeId 均为 null 的元素总是返回 true，
+                // 必须额外校验避免误判（常见于 Flutter/自绘应用的动态元素）。
+                int[]? aRuntimeId = a.Properties.RuntimeId.ValueOrDefault;
+                int[]? bRuntimeId = b.Properties.RuntimeId.ValueOrDefault;
+
+                if (aRuntimeId == null && bRuntimeId == null) {
+                    return SameIdentity(a, b);
+                }
+
+                return true;
+            }
+        } catch {
+            // fall through to identity matching
+        }
+
+        return SameIdentity(a, b);
+    }
+
+    private static bool SameIdentity(AutomationElement a, AutomationElement b) {
+        try {
+            if (a.Properties.ControlType.ValueOrDefault != b.Properties.ControlType.ValueOrDefault) {
+                return false;
+            }
+
+            if ((a.Properties.Name.ValueOrDefault ?? string.Empty) != (b.Properties.Name.ValueOrDefault ?? string.Empty)) {
+                return false;
+            }
+
+            System.Drawing.Rectangle aRect = a.Properties.BoundingRectangle.ValueOrDefault;
+            System.Drawing.Rectangle bRect = b.Properties.BoundingRectangle.ValueOrDefault;
+
+            if (aRect.IsEmpty || bRect.IsEmpty) {
+                return true;
+            }
+
+            return aRect == bRect;
+        } catch {
+            return false;
+        }
     }
 }

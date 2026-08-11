@@ -26,6 +26,8 @@ public class ProcessViewModel : ObservableObject {
     private PatternItemsFactory? _patternItemsFactory;
     private AutomationElement? _rootElement;
     private ElementOverlay _trackHighlighterOverlay;
+    private ElementViewModel? _temporaryHoverNode;
+    private AutomationElement? _lastHoveredElement;
 
     public ProcessViewModel(AutomationBase automation, int processId, IntPtr mainWindowHandle, InternalLogger logger) {
         _logger = logger;
@@ -42,7 +44,9 @@ public class ProcessViewModel : ObservableObject {
         HoverManager.AddListener(_windowHandle,
                                  x => {
                                      if (EnableHoverMode) {
-                                         ElementToSelectChanged(x);
+                                         // 悬停模式只缓存当前悬停元素，避免高频刷新“元素”和“详细信息”。
+                                         // 需要查看元素信息时点击“获取当前元素状态”按钮再更新。
+                                         _lastHoveredElement = x;
                                      }
                                  });
         HoverManager.Disable(_windowHandle);
@@ -67,27 +71,13 @@ public class ProcessViewModel : ObservableObject {
             capturedImage.Dispose();
         });
 
-        CurrentElementSaveStateCommand = new AsyncRelayCommand(async () => {
-            ElementViewModel? selectedItem = SelectedItem;
-            bool enableXPath = EnableXPath;
-
-            if (selectedItem?.AutomationElement == null) {
+        CurrentElementSaveStateCommand = new RelayCommand(_ => {
+            if (_lastHoveredElement == null) {
                 return;
             }
 
-            try {
-                // 导出会递归遍历整棵子树并多次调用 UI Automation (COM),
-                // 放到后台线程执行以避免阻塞 UI;单个节点失败不会中断整个导出。
-                string exportedTree = await Task.Run(() => {
-                    ITreeExporter exporter = new XmlTreeExporter(enableXPath);
-                    return exporter.Export(selectedItem);
-                });
-
-                NativeClipboard.SetText(exportedTree);
-                CopiedNotificationCurrentElementSaveStateRequested?.Invoke();
-            } catch (Exception e) {
-                _logger?.LogError($"复制当前元素状态失败: {e}");
-            }
+            // 将悬停时缓存的元素更新到“元素”树与“详细信息”面板（不再复制到剪贴板）。
+            ElementToSelectChanged(_lastHoveredElement);
         });
 
         ClosingCommand = new RelayCommand(_ => {
@@ -234,7 +224,6 @@ public class ProcessViewModel : ObservableObject {
         }
     }
 
-    public event Action? CopiedNotificationCurrentElementSaveStateRequested;
     public event Action CopiedNotificationRequested;
     public event Action CopiedNotificationXPathRequested;
 
@@ -250,6 +239,7 @@ public class ProcessViewModel : ObservableObject {
         List<ElementViewModel> topChildren = desktopViewModel.LoadChildren();
 
         Elements = new ObservableCollection<ElementViewModel>(topChildren);
+        _temporaryHoverNode = null;
 
         // Initialize hover
         EnableHoverMode = false;
@@ -272,61 +262,148 @@ public class ProcessViewModel : ObservableObject {
     public void ElementToSelectChanged(AutomationElement? obj, bool forceExpand = false) {
         Stack<AutomationElement> pathToRoot = new ();
 
-        while (obj != null && obj.Properties.ProcessId == _processId) {
+        AutomationElement? current = obj;
+        while (current != null && current.Properties.ProcessId == _processId) {
             // Break on circular relationship (should not happen?)
-            if (pathToRoot.Contains(obj) || obj.Equals(_rootElement)) {
+            if (pathToRoot.Any(x => IsSameElement(x, current)) || IsSameElement(current, _rootElement)) {
                 break;
             }
 
-            pathToRoot.Push(obj);
+            pathToRoot.Push(current);
 
             if (forceExpand) {
                 break;
             }
 
             try {
-                obj = _treeWalker.GetParent(obj);
+                current = _treeWalker.GetParent(current);
             } catch (Exception ex) {
                 _logger?.LogError($"Exception: {ex.Message}");
+                break;
             }
         }
 
-        IEnumerable<ElementViewModel> viewModels = Elements;
         ElementViewModel? nextElementVm = null;
 
+        // 从浅到深沿父链在树中定位并逐层展开
         while (pathToRoot.Count > 0) {
             AutomationElement elementOnPath = pathToRoot.Pop();
-            nextElementVm = FindElement(viewModels, elementOnPath);
+            ElementViewModel? found = FindElement(Elements, elementOnPath);
 
-            if (nextElementVm != null && (forceExpand || !nextElementVm.IsExpanded)) {
-                if (pathToRoot.Count != 0) {
-                    nextElementVm.IsExpanded = true;
-                }
-                ExpandElement(nextElementVm);
-
-                if (forceExpand) {
-                    break;
-                }
+            if (found == null) {
+                // 该层在树中不可见（树未展开到此处，或元素为动态渲染），停止继续匹配
+                break;
             }
+
+            nextElementVm = found;
+
+            if (forceExpand || !found.IsExpanded) {
+                if (pathToRoot.Count != 0) {
+                    found.IsExpanded = true;
+                }
+                ExpandElement(found);
+            }
+
+            if (forceExpand) {
+                break;
+            }
+        }
+
+        // 树中精确匹配不到悬停元素时（常见于 Flutter/自绘应用动态渲染的元素），
+        // 将其动态加入树并选中，保证“元素”与“详细信息”面板能随之更新。
+        if (obj != null && obj.Properties.ProcessId == _processId &&
+            (nextElementVm == null || !IsSameElement(obj, nextElementVm.AutomationElement))) {
+            nextElementVm = AddDynamicHoverNode(obj);
+        } else if (_temporaryHoverNode != null && nextElementVm != null) {
+            Elements.Remove(_temporaryHoverNode);
+            _temporaryHoverNode = null;
         }
 
         SelectedItem = nextElementVm;
     }
 
+    private ElementViewModel? AddDynamicHoverNode(AutomationElement element) {
+        if (_temporaryHoverNode != null) {
+            Elements.Remove(_temporaryHoverNode);
+            _temporaryHoverNode = null;
+        }
+
+        ElementViewModel viewModel = new (element, null, 0, _logger);
+        _temporaryHoverNode = viewModel;
+        Elements.Add(viewModel);
+        return viewModel;
+    }
+
     private ElementViewModel? FindElement(IEnumerable<ElementViewModel> viewModels, AutomationElement element) {
-        return viewModels.FirstOrDefault(el => {
+        foreach (ElementViewModel? el in viewModels) {
             if (el?.AutomationElement == null) {
-                return false;
+                continue;
             }
 
             try {
-                return el.AutomationElement.Equals(element);
+                if (IsSameElement(el.AutomationElement, element)) {
+                    return el;
+                }
             } catch (Exception e) {
                 _logger?.LogError(e.ToString());
             }
+        }
 
+        return null;
+    }
+
+    private static bool IsSameElement(AutomationElement? a, AutomationElement? b) {
+        if (ReferenceEquals(a, b)) {
+            return true;
+        }
+
+        if (a == null || b == null) {
             return false;
-        });
+        }
+
+        try {
+            if (a.Equals(b)) {
+                // FlaUI 的 Equals 对两个 RuntimeId 均为 null 的元素总是返回 true，
+                // 必须额外校验避免误匹配（常见于 Flutter/自绘应用的动态元素）。
+                int[]? aRuntimeId = a.Properties.RuntimeId.ValueOrDefault;
+                int[]? bRuntimeId = b.Properties.RuntimeId.ValueOrDefault;
+
+                if (aRuntimeId == null && bRuntimeId == null) {
+                    return SameIdentity(a, b);
+                }
+
+                return true;
+            }
+        } catch {
+            // fall through to identity matching
+        }
+
+        // Equals 失败或不可靠时，回退到位置 + 名称 + 类型匹配
+        return SameIdentity(a, b);
+    }
+
+    private static bool SameIdentity(AutomationElement a, AutomationElement b) {
+        try {
+            if (a.Properties.ControlType.ValueOrDefault != b.Properties.ControlType.ValueOrDefault) {
+                return false;
+            }
+
+            if ((a.Properties.Name.ValueOrDefault ?? string.Empty) != (b.Properties.Name.ValueOrDefault ?? string.Empty)) {
+                return false;
+            }
+
+            Rectangle aRect = a.Properties.BoundingRectangle.ValueOrDefault;
+            Rectangle bRect = b.Properties.BoundingRectangle.ValueOrDefault;
+
+            if (aRect.IsEmpty || bRect.IsEmpty) {
+                // 无法比较位置时退化为名称 + 类型匹配
+                return true;
+            }
+
+            return aRect == bRect;
+        } catch {
+            return false;
+        }
     }
 
     private ObservableCollection<ElementPatternItem> GetDefaultPatternList() {

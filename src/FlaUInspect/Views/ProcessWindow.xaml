@@ -181,21 +181,13 @@
                         Style="{StaticResource RibbonButtonStyle}">
                     <ButtonBase.ToolTip>
                         <TextBlock>
-                            获取当前元素状态。<LineBreak />
-                            将当前元素状态复制到剪贴板。</TextBlock>
+                            获取当前悬停元素状态。<LineBreak />
+                            在“元素”树和“详细信息”面板中显示悬停元素。</TextBlock>
                     </ButtonBase.ToolTip>
                     <Viewbox>
                         <ContentControl Content="{StaticResource GetStateIcon}" />
                     </Viewbox>
                 </Button>
-                <Grid x:Name="CopiedNotificationCurrentElementSaveStateGrid"
-                      Background="DarkBlue"
-                      Visibility="Collapsed">
-                    <TextBlock HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Foreground="White"
-                               Text="已复制。" />
-                </Grid>
             </Grid>
 
             <Grid>
@@ -241,6 +233,7 @@
                                Text="已复制。" />
                 </Grid>
             </Grid>
+
         </StackPanel>
         <Grid>
             <Grid.Resources />

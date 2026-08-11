@@ -19,7 +19,6 @@ public partial class ProcessWindow : Window {
     private void MainWindow_Loaded(object sender, EventArgs e) {
         if (DataContext is ProcessViewModel processViewModel) {
             processViewModel.CopiedNotificationRequested += ShowCopiedNotification;
-            processViewModel.CopiedNotificationCurrentElementSaveStateRequested += ShowCopiedNotificationCurrentElementSaveStateRequested;
             processViewModel.CopiedNotificationXPathRequested += ShowCopiedNotificationXPath;
         }
     }
@@ -30,14 +29,6 @@ public partial class ProcessWindow : Window {
         CopiedNotificationGrid.BeginAnimation(OpacityProperty, animation);
         await Task.Delay(1000);
         CopiedNotificationGrid.Visibility = Visibility.Collapsed;
-    }
-
-    private async void ShowCopiedNotificationCurrentElementSaveStateRequested() {
-        CopiedNotificationCurrentElementSaveStateGrid.Visibility = Visibility.Visible;
-        DoubleAnimation animation = new (1, 0, TimeSpan.FromSeconds(1));
-        CopiedNotificationCurrentElementSaveStateGrid.BeginAnimation(OpacityProperty, animation);
-        await Task.Delay(1000);
-        CopiedNotificationCurrentElementSaveStateGrid.Visibility = Visibility.Collapsed;
     }
 
     private async void ShowCopiedNotificationXPath() {
