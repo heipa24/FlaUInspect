@@ -65,7 +65,8 @@ public class ElementViewModel : ObservableObject {
                     }
                 }
             } catch (Exception ex) {
-                _logger?.LogError($"Exception: {ex.Message}");
+                // 记录完整异常(含堆栈),便于定位 COMException 等来源
+                _logger?.LogError($"Exception: {ex}");
             }
 
             return [];

@@ -38,7 +38,13 @@ public class XmlTreeExporter(bool enableXPath) : ITreeExporter {
         ];
 
         if (enableXPath) {
-            attrs.Add(new XAttribute("XPath", element.XPath));
+            try {
+                // GetXPathToElement 是重量级操作,元素失效时会抛 COMException,
+                // 单个节点失败不应中断整个导出,此时仅忽略 XPath 属性
+                attrs.Add(new XAttribute("XPath", element.XPath));
+            } catch {
+                // ignored
+            }
         }
 
         XElement xElement = new ("Element", attrs);

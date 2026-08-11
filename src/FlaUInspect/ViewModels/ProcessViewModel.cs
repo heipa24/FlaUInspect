@@ -67,19 +67,26 @@ public class ProcessViewModel : ObservableObject {
             capturedImage.Dispose();
         });
 
-        CurrentElementSaveStateCommand = new RelayCommand(_ => {
-            if (SelectedItem?.AutomationElement == null) {
+        CurrentElementSaveStateCommand = new AsyncRelayCommand(async () => {
+            ElementViewModel? selectedItem = SelectedItem;
+            bool enableXPath = EnableXPath;
+
+            if (selectedItem?.AutomationElement == null) {
                 return;
             }
 
             try {
-                ITreeExporter exporter = new XmlTreeExporter(EnableXPath);
-                string exportedTree = exporter.Export(SelectedItem);
+                // 导出会递归遍历整棵子树并多次调用 UI Automation (COM),
+                // 放到后台线程执行以避免阻塞 UI;单个节点失败不会中断整个导出。
+                string exportedTree = await Task.Run(() => {
+                    ITreeExporter exporter = new XmlTreeExporter(enableXPath);
+                    return exporter.Export(selectedItem);
+                });
 
-                Clipboard.SetText(exportedTree.ToString());
+                Clipboard.SetText(exportedTree);
                 CopiedNotificationCurrentElementSaveStateRequested?.Invoke();
             } catch (Exception e) {
-                _logger?.LogError(e.ToString());
+                _logger?.LogError($"复制当前元素状态失败: {e}");
             }
         });
 
