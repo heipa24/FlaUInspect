@@ -260,6 +260,13 @@ public class ProcessViewModel : ObservableObject {
     }
 
     public void ElementToSelectChanged(AutomationElement? obj, bool forceExpand = false) {
+        if (!forceExpand) {
+            // 悬停/焦点跟踪：沿 TreeWalker 真实父链从顶层窗口逐层展开到目标元素。
+            ExpandFullPathToSelect(obj);
+            return;
+        }
+
+        // === forceExpand=true：手动展开按钮的原逻辑，保持不变 ===
         Stack<AutomationElement> pathToRoot = new ();
 
         AutomationElement? current = obj;
@@ -322,6 +329,75 @@ public class ProcessViewModel : ObservableObject {
         SelectedItem = nextElementVm;
     }
 
+    /// <summary>
+    /// forceExpand=false 路径：沿 TreeWalker 真实父链从顶层窗口逐层展开到目标元素，
+    /// 已展开节点跳过，中间层缺失时用 TreeWalker 补齐，而非退化为只在树顶层添加孤立 ListItem。
+    /// </summary>
+    private void ExpandFullPathToSelect(AutomationElement? obj) {
+        Stack<AutomationElement> pathToRoot = new ();
+
+        // 构建完整父链路径（从目标到根，不含根）
+        AutomationElement? current = obj;
+        while (current != null) {
+            if (IsSameElement(current, _rootElement)) {
+                break;
+            }
+            // Break on circular relationship (should not happen?)
+            if (pathToRoot.Any(x => IsSameElement(x, current))) {
+                break;
+            }
+
+            pathToRoot.Push(current);
+
+            try {
+                current = _treeWalker.GetParent(current);
+            } catch (Exception ex) {
+                _logger?.LogError($"Exception: {ex.Message}");
+                break;
+            }
+        }
+
+        ElementViewModel? nextElementVm = null;
+        ElementViewModel? parentVm = null;
+
+        // 从浅到深沿父链在树中定位并逐层展开
+        while (pathToRoot.Count > 0) {
+            AutomationElement elementOnPath = pathToRoot.Pop();
+            ElementViewModel? found = FindElementInScope(parentVm, elementOnPath);
+
+            // 该层在树中不可见时，用 TreeWalker 枚举父节点真实子节点补齐
+            if (found == null) {
+                found = InsertMissingElement(parentVm, elementOnPath);
+            }
+
+            if (found == null) {
+                break;
+            }
+
+            nextElementVm = found;
+
+            bool isLast = pathToRoot.Count == 0;
+            // 已展开节点跳过，避免重复加载子节点；非末层才需要展开。
+            if (!isLast && !found.IsExpanded) {
+                found.IsExpanded = true;
+                ExpandElement(found);
+            }
+
+            parentVm = found;
+        }
+
+        // 树中精确匹配不到悬停元素时，兜底动态加入树
+        if (obj != null && obj.Properties.ProcessId == _processId &&
+            (nextElementVm == null || !IsSameElement(obj, nextElementVm.AutomationElement))) {
+            nextElementVm = AddDynamicHoverNode(obj);
+        } else if (_temporaryHoverNode != null && nextElementVm != null) {
+            Elements.Remove(_temporaryHoverNode);
+            _temporaryHoverNode = null;
+        }
+
+        SelectedItem = nextElementVm;
+    }
+
     private ElementViewModel? AddDynamicHoverNode(AutomationElement element) {
         if (_temporaryHoverNode != null) {
             Elements.Remove(_temporaryHoverNode);
@@ -352,6 +428,97 @@ public class ProcessViewModel : ObservableObject {
         return null;
     }
 
+    /// <summary>
+    /// 在扁平 Elements 列表中返回 parent 的直接子节点区间（Level == parent.Level + 1）。
+    /// 扁平列表为前序遍历：父节点后紧跟其后代区间，遇到 Level <= parent.Level 即结束。
+    /// </summary>
+    private List<ElementViewModel> GetChildrenRange(ElementViewModel parent) {
+        List<ElementViewModel> children = new();
+        int idx = Elements.IndexOf(parent);
+        if (idx < 0) {
+            return children;
+        }
+
+        int childLevel = parent.Level + 1;
+        for (int i = idx + 1; i < Elements.Count && Elements[i].Level > parent.Level; i++) {
+            if (Elements[i].Level == childLevel) {
+                children.Add(Elements[i]);
+            }
+        }
+
+        return children;
+    }
+
+    /// <summary>
+    /// 在 parentVm 直接子节点范围内查找 element；parentVm==null 时根不在树中，
+    /// 退化为在 Elements 顶层全局搜索（顶层集合小，可接受）。
+    /// </summary>
+    private ElementViewModel? FindElementInScope(ElementViewModel? parentVm, AutomationElement element) {
+        IEnumerable<ElementViewModel> scope = parentVm == null ? Elements : GetChildrenRange(parentVm);
+        return FindElement(scope, element);
+    }
+
+    /// <summary>
+    /// 返回 Elements 中 parent 最后一个后代的索引；无后代时返回 parent 自身索引。
+    /// 用于计算 InsertMissingElement 的插入位置，保持扁平列表前序不变量。
+    /// </summary>
+    private int GetLastDescendantIndex(ElementViewModel parent) {
+        int idx = Elements.IndexOf(parent);
+        if (idx < 0) {
+            return -1;
+        }
+
+        int last = idx;
+        for (int i = idx + 1; i < Elements.Count && Elements[i].Level > parent.Level; i++) {
+            last = i;
+        }
+
+        return last;
+    }
+
+    /// <summary>
+    /// 某层路径元素在树中找不到时，用 TreeWalker（ControlView）枚举父节点真实子节点补齐，
+    /// 创建 ElementViewModel 并插入到父节点子区间末尾，保持前序不变量。
+    /// </summary>
+    private ElementViewModel? InsertMissingElement(ElementViewModel? parentVm, AutomationElement element) {
+        AutomationElement? parentEl = parentVm?.AutomationElement ?? _rootElement;
+        if (parentEl == null) {
+            return null;
+        }
+
+        int level = (parentVm?.Level ?? 0) + 1;
+
+        AutomationElement? child;
+        try {
+            child = _treeWalker.GetFirstChild(parentEl);
+        } catch (Exception ex) {
+            _logger?.LogError($"Exception: {ex.Message}");
+            return null;
+        }
+
+        while (child != null) {
+            AutomationElement currentChild = child;
+            if (IsSameElement(currentChild, element)) {
+                ElementViewModel vm = new(currentChild, parentVm, level, _logger);
+                if (parentVm == null) {
+                    Elements.Add(vm);
+                } else {
+                    Elements.Insert(GetLastDescendantIndex(parentVm) + 1, vm);
+                }
+                return vm;
+            }
+
+            try {
+                child = _treeWalker.GetNextSibling(currentChild);
+            } catch (Exception ex) {
+                _logger?.LogError($"Exception: {ex.Message}");
+                break;
+            }
+        }
+
+        return null;
+    }
+
     private static bool IsSameElement(AutomationElement? a, AutomationElement? b) {
         if (ReferenceEquals(a, b)) {
             return true;
@@ -361,24 +528,45 @@ public class ProcessViewModel : ObservableObject {
             return false;
         }
 
+        // RuntimeId 是 UIA 提供的稳定元素标识。优先用它做权威比较，
+        // 避免 SameIdentity 在“同名+同类型+空 BoundingRectangle”场景下的误判
+        // （WeChat 主窗口下多个匿名 Group 即典型用例）。
+        int[]? aRuntimeId = null;
+        int[]? bRuntimeId = null;
+        try {
+            aRuntimeId = a.Properties.RuntimeId.ValueOrDefault;
+            bRuntimeId = b.Properties.RuntimeId.ValueOrDefault;
+        } catch {
+            // 取 RuntimeId 抛异常时走下面的退化路径
+        }
+
+        // 两侧 RuntimeId 均非空时按字节比较，结果为权威身份
+        if (aRuntimeId != null && bRuntimeId != null) {
+            if (aRuntimeId.Length != bRuntimeId.Length) {
+                return false;
+            }
+            for (int i = 0; i < aRuntimeId.Length; i++) {
+                if (aRuntimeId[i] != bRuntimeId[i]) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // RuntimeId 缺失时退化为 FlaUI Equals；但其对两侧 RuntimeId 均为 null
+        // 的元素会误判为相等，需再用 SameIdentity 复核（Flutter/自绘应用常见）。
         try {
             if (a.Equals(b)) {
-                // FlaUI 的 Equals 对两个 RuntimeId 均为 null 的元素总是返回 true，
-                // 必须额外校验避免误匹配（常见于 Flutter/自绘应用的动态元素）。
-                int[]? aRuntimeId = a.Properties.RuntimeId.ValueOrDefault;
-                int[]? bRuntimeId = b.Properties.RuntimeId.ValueOrDefault;
-
                 if (aRuntimeId == null && bRuntimeId == null) {
                     return SameIdentity(a, b);
                 }
-
                 return true;
             }
         } catch {
-            // fall through to identity matching
+            // fall through to SameIdentity
         }
 
-        // Equals 失败或不可靠时，回退到位置 + 名称 + 类型匹配
+        // Equals 抛异常或两侧 RuntimeId 均缺失时，最后退化为位置+名称+类型匹配
         return SameIdentity(a, b);
     }
 
