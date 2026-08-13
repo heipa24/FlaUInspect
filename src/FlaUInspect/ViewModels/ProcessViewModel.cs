@@ -20,6 +20,7 @@ public class ProcessViewModel : ObservableObject {
     private readonly InternalLogger _logger;
     private readonly int _processId;
     private readonly ITreeWalker _treeWalker;
+    private readonly ITreeWalker _rawTreeWalker;
     private readonly IntPtr _windowHandle;
     private ObservableCollection<ElementPatternItem>? _elementPatterns;
     private FocusTrackingMode? _focusTrackingMode;
@@ -52,6 +53,7 @@ public class ProcessViewModel : ObservableObject {
         HoverManager.Disable(_windowHandle);
 
         _treeWalker = _automation.TreeWalkerFactory.GetControlViewWalker();
+        _rawTreeWalker = _automation.TreeWalkerFactory.GetRawViewWalker();
 
         Elements = [];
 
@@ -556,21 +558,25 @@ public class ProcessViewModel : ObservableObject {
     private void ExpandFullPathToSelect(AutomationElement? obj) {
         Stack<AutomationElement> pathToRoot = new ();
 
-        // 构建完整父链路径（从目标到根，不含根）
+        // 用 RawView walker 走父链，与 Elements 集合（FindAllChildren/RawView）保持一致。
+        // ControlView 在 Flutter/自绘应用上会漏掉匿名 Group 并产生错误的父子关系。
         AutomationElement? current = obj;
-        while (current != null) {
+        const int maxPathDepth = 100;
+        while (current != null && pathToRoot.Count < maxPathDepth) {
             if (IsSameElement(current, _rootElement)) {
                 break;
             }
-            // Break on circular relationship (should not happen?)
-            if (pathToRoot.Any(x => IsSameElement(x, current))) {
+            // 循环检测：仅当两侧 RuntimeId 均非空时才用 IsSameElement（可靠）；
+            // 任一侧为 null 时（Flutter/自绘应用）IsSameElement 不可靠，跳过检测，
+            // 依赖 RawView 父链的真实性 + maxPathDepth 兜底。
+            if (pathToRoot.Any(x => IsSameElementSafe(x, current))) {
                 break;
             }
 
             pathToRoot.Push(current);
 
             try {
-                current = _treeWalker.GetParent(current);
+                current = _rawTreeWalker.GetParent(current);
             } catch (Exception ex) {
                 _logger?.LogError($"Exception: {ex.Message}");
                 break;
@@ -616,6 +622,28 @@ public class ProcessViewModel : ObservableObject {
         }
 
         SelectedItem = nextElementVm;
+    }
+
+    /// <summary>
+    /// 循环检测专用：仅当两侧 RuntimeId 均非空时才用 IsSameElement（权威）；
+    /// 任一侧为 null 时返回 false（视为不同元素），避免 SameIdentity 在
+    /// Flutter/自绘应用的同名匿名元素上误判循环。
+    /// </summary>
+    private static bool IsSameElementSafe(AutomationElement? a, AutomationElement? b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        int[]? aRid = null;
+        int[]? bRid = null;
+        try {
+            aRid = a.Properties.RuntimeId.ValueOrDefault;
+            bRid = b.Properties.RuntimeId.ValueOrDefault;
+        } catch {
+        }
+        if (aRid == null || bRid == null) {
+            return false;
+        }
+        return IsSameElement(a, b);
     }
 
     private ElementViewModel? AddDynamicHoverNode(AutomationElement element) {
@@ -697,7 +725,7 @@ public class ProcessViewModel : ObservableObject {
     }
 
     /// <summary>
-    /// 某层路径元素在树中找不到时，用 TreeWalker（ControlView）枚举父节点真实子节点补齐，
+    /// 某层路径元素在树中找不到时，用 TreeWalker（RawView）枚举父节点真实子节点补齐，
     /// 创建 ElementViewModel 并插入到父节点子区间末尾，保持前序不变量。
     /// </summary>
     private ElementViewModel? InsertMissingElement(ElementViewModel? parentVm, AutomationElement element) {
@@ -710,7 +738,7 @@ public class ProcessViewModel : ObservableObject {
 
         AutomationElement? child;
         try {
-            child = _treeWalker.GetFirstChild(parentEl);
+            child = _rawTreeWalker.GetFirstChild(parentEl);
         } catch (Exception ex) {
             _logger?.LogError($"Exception: {ex.Message}");
             return null;
@@ -729,7 +757,7 @@ public class ProcessViewModel : ObservableObject {
             }
 
             try {
-                child = _treeWalker.GetNextSibling(currentChild);
+                child = _rawTreeWalker.GetNextSibling(currentChild);
             } catch (Exception ex) {
                 _logger?.LogError($"Exception: {ex.Message}");
                 break;
