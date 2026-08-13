@@ -56,6 +56,7 @@ public class ProcessViewModel : ObservableObject {
         Elements = [];
 
         RefreshCommand = new AsyncRelayCommand(async () => await Task.Run(Initialize));
+        RefreshElementsCommand = new AsyncRelayCommand(RefreshTreeAsync);
         CaptureSelectedItemCommand = new RelayCommand(_ => {
             if (SelectedItem?.AutomationElement == null) {
                 return;
@@ -176,6 +177,7 @@ public class ProcessViewModel : ObservableObject {
 
     public ICommand ClosingCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand RefreshElementsCommand { get; }
     public ICommand CaptureSelectedItemCommand { get; }
     public ICommand CurrentElementSaveStateCommand { get; }
     public ICommand CopyDetailsToClipboardCommand { get; }
@@ -257,6 +259,224 @@ public class ProcessViewModel : ObservableObject {
 
         OnPropertyChanged(nameof(Elements));
         OnPropertyChanged(nameof(ElementPatterns));
+    }
+
+    /// <summary>
+    /// 一个已展开节点在后台线程枚举到的真实子元素快照。
+    /// </summary>
+    private sealed record ExpandedNodeSnapshot(ElementViewModel Node, AutomationElement[] RealChildren);
+
+    /// <summary>
+    /// 只刷新不重新加载元素树：保留树结构、展开状态与选中项，
+    /// 仅对已展开节点增量同步子元素增删，并刷新“详细信息”面板。
+    /// </summary>
+    private async Task RefreshTreeAsync() {
+        if (_rootElement == null) {
+            // 尚未初始化过元素树时退化为完整加载
+            await Task.Run(Initialize);
+            return;
+        }
+
+        try {
+            // 阶段一（UI 线程）：快照已展开节点引用（ObservableCollection 仅在 UI 线程读取）
+            List<ElementViewModel> expandedNodes = Elements.Where(x => x.IsExpanded).ToList();
+
+            // 阶段二（后台线程）：枚举真实子元素，避免阻塞 UI
+            (AutomationElement[] RootChildren, List<ExpandedNodeSnapshot> Snapshots) enumerated = await Task.Run(() => {
+                AutomationElement[] rootChildren = EnumerateChildren(_rootElement);
+                List<ExpandedNodeSnapshot> snapshots = expandedNodes
+                                                       .Where(x => x.AutomationElement != null)
+                                                       .Select(x => new ExpandedNodeSnapshot(x, EnumerateChildren(x.AutomationElement)))
+                                                       .ToList();
+                return (rootChildren, snapshots);
+            });
+
+            // 阶段三（UI 线程）：同步扁平列表并刷新详细信息
+            ElementViewModel? previousSelection = SelectedItem;
+
+            SyncTopLevel(enumerated.RootChildren);
+
+            foreach (ExpandedNodeSnapshot snapshot in enumerated.Snapshots) {
+                SyncNodeChildren(snapshot.Node, snapshot.RealChildren);
+            }
+
+            // 选中项可能因元素消失而被移除，需回退重选；否则显式刷新同一选中项的详细信息
+            if (SelectedItem == null || !Elements.Contains(SelectedItem)) {
+                SelectedItem = previousSelection != null && Elements.Contains(previousSelection)
+                    ? previousSelection
+                    : (Elements.Count == 0 ? null : Elements[0]);
+            } else {
+                _ = Task.Run(() => ReadPatternsForSelectedItem(SelectedItem?.AutomationElement));
+            }
+        } catch (Exception e) {
+            _logger?.LogError($"刷新元素树失败: {e}");
+        }
+    }
+
+    /// <summary>
+    /// 枚举 element 的真实子元素；失败时记录日志并返回空数组，避免单点异常中断整体刷新。
+    /// </summary>
+    private AutomationElement[] EnumerateChildren(AutomationElement? element) {
+        if (element == null) {
+            return [];
+        }
+
+        try {
+            return element.FindAllChildren();
+        } catch (Exception e) {
+            _logger?.LogError($"枚举子元素失败: {e}");
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// 按真实顶层子元素顺序增量同步顶层节点（Level == 1）。
+    /// 匹配到的旧顶层 VM 连同其子树区间整体保留，未匹配的旧顶层及其后代丢弃，
+    /// 新增元素创建新 VM；_temporaryHoverNode 若与真实顶层匹配则移除，否则保留在末尾。
+    /// 顶层结构未变化时保持 Elements 集合引用不变，避免无谓重建。
+    /// </summary>
+    private void SyncTopLevel(AutomationElement[] realTopChildren) {
+        if (_rootElement == null) {
+            return;
+        }
+
+        // 收集现有顶层 VM 与其子树区间（前序不变量：紧随其后 Level > 1 的连续段）
+        List<ElementViewModel> existingTop = [];
+        Dictionary<ElementViewModel, List<ElementViewModel>> subtreeByVm = [];
+        for (int i = 0; i < Elements.Count; i++) {
+            ElementViewModel vm = Elements[i];
+            if (vm.Level != 1) {
+                continue;
+            }
+
+            existingTop.Add(vm);
+            List<ElementViewModel> subtree = [];
+            for (int j = i + 1; j < Elements.Count && Elements[j].Level > 1; j++) {
+                subtree.Add(Elements[j]);
+            }
+            subtreeByVm[vm] = subtree;
+        }
+
+        // 按真实顺序匹配复用旧顶层 VM，未匹配的真实子元素创建新 VM
+        HashSet<ElementViewModel> used = [];
+        List<ElementViewModel> newElements = [];
+        foreach (AutomationElement child in realTopChildren) {
+            ElementViewModel? matched = existingTop.FirstOrDefault(topVm => !used.Contains(topVm) && IsSameElement(topVm.AutomationElement, child));
+
+            if (matched != null) {
+                used.Add(matched);
+                newElements.Add(matched);
+                newElements.AddRange(subtreeByVm[matched]);
+            } else {
+                newElements.Add(new ElementViewModel(child, null, 1, _logger));
+            }
+        }
+
+        // 动态悬停节点：与真实顶层匹配则丢弃，否则保留在末尾避免悬空引用
+        if (_temporaryHoverNode != null) {
+            if (newElements.Any(x => x != _temporaryHoverNode && IsSameElement(x.AutomationElement, _temporaryHoverNode.AutomationElement))) {
+                _temporaryHoverNode = null;
+            } else {
+                newElements.Add(_temporaryHoverNode);
+            }
+        }
+
+        // 顶层结构未变化时保持集合引用，避免 ListView 无谓重建
+        bool topLevelChanged = newElements.Count != Elements.Count;
+        if (!topLevelChanged) {
+            for (int i = 0; i < newElements.Count; i++) {
+                if (!ReferenceEquals(newElements[i], Elements[i])) {
+                    topLevelChanged = true;
+                    break;
+                }
+            }
+        }
+
+        if (topLevelChanged) {
+            Elements = new ObservableCollection<ElementViewModel>(newElements);
+            OnPropertyChanged(nameof(Elements));
+        }
+    }
+
+    /// <summary>
+    /// 用真实子元素数组同步 parentVm 的直接子级区间（Level == parentVm.Level + 1）。
+    /// 匹配到的旧子 VM 复用（保留其展开状态与子树），消失的移除，新增的按真实顺序插入，
+    /// 维持扁平列表前序不变量。
+    /// </summary>
+    private void SyncNodeChildren(ElementViewModel parentVm, AutomationElement[] realChildren) {
+        int parentIndex = Elements.IndexOf(parentVm);
+        if (parentIndex < 0) {
+            // 父节点在顶层同步时已被移除，跳过
+            return;
+        }
+
+        if (!parentVm.IsExpanded) {
+            // 刷新期间用户折叠了该节点，其子级已从列表中移除，跳过避免破坏前序不变量
+            return;
+        }
+
+        int childLevel = parentVm.Level + 1;
+
+        // 界定子区间：紧随父节点、Level > parentVm.Level 的连续段
+        int segmentStart = parentIndex + 1;
+        int segmentEnd = segmentStart;
+        while (segmentEnd < Elements.Count && Elements[segmentEnd].Level > parentVm.Level) {
+            segmentEnd++;
+        }
+
+        // 现有直接子级与其子树区间
+        List<ElementViewModel> oldChildren = [];
+        Dictionary<ElementViewModel, List<ElementViewModel>> subtreeByVm = [];
+        for (int i = segmentStart; i < segmentEnd; i++) {
+            ElementViewModel vm = Elements[i];
+            if (vm.Level != childLevel) {
+                continue;
+            }
+
+            oldChildren.Add(vm);
+            List<ElementViewModel> subtree = [];
+            for (int j = i + 1; j < segmentEnd && Elements[j].Level > childLevel; j++) {
+                subtree.Add(Elements[j]);
+            }
+            subtreeByVm[vm] = subtree;
+        }
+
+        // 按真实顺序匹配复用旧子 VM，未匹配的真实子元素创建新 VM
+        HashSet<ElementViewModel> used = [];
+        List<ElementViewModel> replacement = [];
+        foreach (AutomationElement child in realChildren) {
+            ElementViewModel? matched = oldChildren.FirstOrDefault(oldChild => !used.Contains(oldChild) && IsSameElement(oldChild.AutomationElement, child));
+
+            if (matched != null) {
+                used.Add(matched);
+                replacement.Add(matched);
+                replacement.AddRange(subtreeByVm[matched]);
+            } else {
+                replacement.Add(new ElementViewModel(child, parentVm, childLevel, _logger));
+            }
+        }
+
+        // 子区间内容未变化时跳过，避免无谓的集合变更
+        bool unchanged = replacement.Count == segmentEnd - segmentStart;
+        if (unchanged) {
+            for (int i = 0; i < replacement.Count; i++) {
+                if (!ReferenceEquals(replacement[i], Elements[segmentStart + i])) {
+                    unchanged = false;
+                    break;
+                }
+            }
+        }
+        if (unchanged) {
+            return;
+        }
+
+        // 移除旧区间并按序插入新内容，维持前序不变量
+        for (int i = segmentStart; i < segmentEnd; i++) {
+            Elements.RemoveAt(segmentStart);
+        }
+        for (int k = 0; k < replacement.Count; k++) {
+            Elements.Insert(segmentStart + k, replacement[k]);
+        }
     }
 
     public void ElementToSelectChanged(AutomationElement? obj, bool forceExpand = false) {

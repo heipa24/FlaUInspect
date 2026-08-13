@@ -118,6 +118,18 @@
                 </Viewbox>
             </Button>
 
+            <Button Command="{Binding RefreshElementsCommand}"
+                    Style="{StaticResource RibbonButtonStyle}">
+                <ButtonBase.ToolTip>
+                    <TextBlock>
+                        只刷新元素树。<LineBreak />
+                        保留展开状态与选中项，不重新加载。</TextBlock>
+                </ButtonBase.ToolTip>
+                <Viewbox Style="{StaticResource ViewBoxStyle}">
+                    <ContentControl Content="{StaticResource RefreshTreeIcon}" />
+                </Viewbox>
+            </Button>
+
             <Border Width="8"
                     Background="Transparent"
                     BorderBrush="Transparent" />

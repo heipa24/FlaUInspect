@@ -53,6 +53,43 @@
         </Canvas>
     </Canvas>
 
+    <Canvas x:Key="RefreshTreeIcon"
+            Width="24"
+            Height="24"
+            x:Shared="False"
+            UseLayoutRounding="False">
+        <Canvas.Clip>
+            <RectangleGeometry Rect="0.0,0.0,24.0,24.0" />
+        </Canvas.Clip>
+        <Path RenderTransformOrigin="0.5,0.5"
+              Data="m 12,23.182157 q -4.6825284,0 -7.9323428,-3.249814 Q 0.81784266,16.682528 0.81784266,12 q 0,-4.6825284 3.24981454,-7.9323428 Q 7.3174716,0.81784266 12,0.81784266 q 2.411153,0 4.61264,0.99591074 2.201487,0.9959111 3.773978,2.8479559 V 0.81784266 h 2.795539 V 10.60223 H 13.39777 V 7.806691 h 5.870632 Q 18.150187,5.8498135 16.210781,4.7315977 14.271376,3.6133821 12,3.6133821 q -3.4944242,0 -5.9405211,2.4460968 Q 3.6133821,8.5055758 3.6133821,12 q 0,3.494424 2.4460968,5.940521 Q 8.5055758,20.386618 12,20.386618 q 2.690706,0 4.85725,-1.537547 2.166543,-1.537546 3.040149,-4.053532 h 2.935316 q -0.978439,3.70409 -3.983644,6.045354 Q 15.843866,23.182157 12,23.182157 Z"
+              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ContentControl}}">
+            <Path.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform ScaleX="0.6"
+                                    ScaleY="0.6" />
+                    <TranslateTransform X="1"
+                                        Y="-1.5" />
+                </TransformGroup>
+            </Path.RenderTransform>
+        </Path>
+        <Ellipse Canvas.Left="8.0"
+                 Canvas.Top="18.6"
+                 Width="2.0"
+                 Height="2.0"
+                 Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ContentControl}}" />
+        <Ellipse Canvas.Left="11.0"
+                 Canvas.Top="18.6"
+                 Width="2.0"
+                 Height="2.0"
+                 Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ContentControl}}" />
+        <Ellipse Canvas.Left="14.0"
+                 Canvas.Top="18.6"
+                 Width="2.0"
+                 Height="2.0"
+                 Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ContentControl}}" />
+    </Canvas>
+
     <Canvas x:Key="EnableXPathIcon"
             Width="24"
             Height="24"
