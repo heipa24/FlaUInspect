@@ -72,8 +72,24 @@ public partial class ProcessWindow : Window {
     }
 
     private void TreeOnSelectionChanged(object sender, SelectionChangedEventArgs e) {
-        ListViewItem? container = TreeViewControl.ItemContainerGenerator.ContainerFromItem(TreeViewControl.SelectedItem) as ListViewItem;
+        object? selectedItem = TreeViewControl.SelectedItem;
+
+        // 虚拟化场景下容器可能尚未生成，先滚动到选中项促使其实例化
+        ListViewItem? container = selectedItem == null
+            ? null
+            : TreeViewControl.ItemContainerGenerator.ContainerFromItem(selectedItem) as ListViewItem;
+        if (container == null) {
+            TreeViewControl.ScrollIntoView(selectedItem);
+            container = selectedItem == null
+                ? null
+                : TreeViewControl.ItemContainerGenerator.ContainerFromItem(selectedItem) as ListViewItem;
+        }
+
         container?.BringIntoView();
+
+        // 程序化选中（悬停模式按钮/焦点跟踪/刷新）时 ListView 无键盘焦点，
+        // 默认模板会把选中项渲染为灰色非活动高亮；重新聚焦使其与鼠标点击一样显示蓝色活动高亮。
+        TreeViewControl.Focus();
     }
 
     private void ToggleButton_Click(object sender, RoutedEventArgs e) {
