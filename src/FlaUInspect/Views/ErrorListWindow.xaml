@@ -15,7 +15,7 @@
                     <DataTemplate>
                         <Border Margin="0,0,0,1"
                                 d:DataContext="{d:DesignInstance {x:Type logger:InternalLoggerMessage}}"
-                                BorderBrush="#C0C0C0"
+                                BorderBrush="{DynamicResource PrimaryBorderBrush}"
                                 BorderThickness="0,0,0,1"
                                 ToolTip="{Binding Message}">
                             <Grid Height="16"

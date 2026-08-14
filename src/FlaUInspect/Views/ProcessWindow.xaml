@@ -215,7 +215,7 @@
                     </StackPanel>
                 </Button>
                 <Grid x:Name="CopiedNotificationGrid"
-                      Background="DarkBlue"
+                      Background="{DynamicResource AccentBrush}"
                       Visibility="Collapsed">
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
@@ -237,7 +237,7 @@
                     </Viewbox>
                 </Button>
                 <Grid x:Name="CopiedNotificationXPathGrid"
-                      Background="DarkBlue"
+                      Background="{DynamicResource AccentBrush}"
                       Visibility="Collapsed">
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
@@ -398,7 +398,7 @@
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding Value, Converter={StaticResource TranslateValueConverter}}"
                                                                                                      Value="是(Yes)">
-                                                                                            <Setter Property="TextBox.Foreground" Value="Green" />
+                                                                                            <Setter Property="TextBox.Foreground" Value="{DynamicResource SuccessBrush}" />
                                                                                             <Setter Property="FontWeight" Value="Bold" />
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>

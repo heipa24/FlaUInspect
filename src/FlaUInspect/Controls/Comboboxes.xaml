@@ -8,7 +8,7 @@
                 <ControlTemplate>
                     <Rectangle Margin="2"
                                SnapsToDevicePixels="true"
-                               Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
+                               Stroke="{DynamicResource TextBrush}"
                                StrokeDashArray="1 2"
                                StrokeThickness="1" />
                 </ControlTemplate>

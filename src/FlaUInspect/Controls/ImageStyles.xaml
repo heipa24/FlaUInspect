@@ -9,6 +9,7 @@
     <!--  Style for TreeView item images based on ControlType  -->
     <Style x:Key="TreeItemResourceStyle"
            TargetType="{x:Type ContentControl}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding ControlType}"
                          Value="{x:Static flauidef:ControlType.Button}">

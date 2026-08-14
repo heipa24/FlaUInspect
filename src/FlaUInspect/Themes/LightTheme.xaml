@@ -62,7 +62,14 @@
                      Color="{DynamicResource TextColor}" />
 
     <SolidColorBrush x:Key="DisabledTextBrush"
-                     Color="{DynamicResource TextColor}" />
+                     Color="{DynamicResource DisabledTextColor}" />
+
+    <SolidColorBrush x:Key="SuccessBrush"
+                     Color="#008000" />
+    <SolidColorBrush x:Key="InactiveSelectionBrush"
+                     Color="#C8C8C8" />
+    <SolidColorBrush x:Key="ToolTipBackgroundBrush"
+                     Color="#FFFFFF" />
 
     <SolidColorBrush x:Key="SecondaryBrush"
                      Color="{DynamicResource SecondaryColor}" />
