@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using FlaUI.Core.AutomationElements;
 using FlaUInspect.Core;
 using FlaUInspect.ViewModels;
@@ -27,7 +28,29 @@ public partial class ProcessWindow : Window {
         if (DataContext is ProcessViewModel processViewModel) {
             processViewModel.CopiedNotificationRequested += ShowCopiedNotification;
             processViewModel.CopiedNotificationXPathRequested += ShowCopiedNotificationXPath;
+            processViewModel.CopiedNotificationCurrentElementSaveStateRequested += ShowCopiedNotificationCurrentElementSaveStateRequested;
+            processViewModel.ProcessExited += OnProcessExited;
+
+            // Wire up FindControl ↔ ProcessViewModel
+            FindPanel.FindNextRequested += (_, criteria) => processViewModel.FindNext(criteria);
+            FindPanel.FindPrevRequested += (_, criteria) => processViewModel.FindPrev(criteria);
+            FindPanel.CriteriaChanged += (_, _) => processViewModel.ResetSearch();
         }
+    }
+
+    private void OnProcessExited() {
+        if (!App.FlaUiAppOptions.AutoCloseOnProcessExit) return;
+
+        // Close() at Normal priority first; show StartupWindow at Background priority
+        // (Background = 4 < Normal = 9, so it runs AFTER Close and all its Closed-event handlers)
+        Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Normal, () => Close());
+        Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, () => {
+            if (Application.Current.Windows.OfType<ProcessWindow>().Any()) return;
+            if (Application.Current.MainWindow is StartupWindow startupWindow) {
+                startupWindow.Show();
+                (startupWindow.DataContext as StartupViewModel)?.RefreshCommand.Execute(null);
+            }
+        });
     }
 
     private async void ShowCopiedNotification() {
@@ -46,6 +69,14 @@ public partial class ProcessWindow : Window {
         CopiedNotificationXPathGrid.Visibility = Visibility.Collapsed;
     }
 
+    private async void ShowCopiedNotificationCurrentElementSaveStateRequested() {
+        CopiedNotificationCurrentElementSaveStateGrid.Visibility = Visibility.Visible;
+        DoubleAnimation animation = new (1, 0, TimeSpan.FromSeconds(1));
+        CopiedNotificationCurrentElementSaveStateGrid.BeginAnimation(OpacityProperty, animation);
+        await Task.Delay(1000);
+        CopiedNotificationCurrentElementSaveStateGrid.Visibility = Visibility.Collapsed;
+    }
+
     private void ProcessWindow_Closed(object? sender, EventArgs e) {
         if (Application.Current.Windows.Count == 1 && Application.Current.MainWindow is StartupWindow startupWindow) {
             if (DataContext is ProcessViewModel processViewModel) {
@@ -53,8 +84,8 @@ public partial class ProcessWindow : Window {
                     processViewModel.ClosingCommand.Execute(DataContext);
                 }
             }
-
             startupWindow.Show();
+            (startupWindow.DataContext as StartupViewModel)?.RefreshCommand.Execute(null);
         }
     }
 

@@ -24,6 +24,14 @@
             <ComboBox ItemsSource="{Binding Themes}"
                       SelectedItem="{Binding Settings.Current.Theme}" />
         </GroupBox>
+        <GroupBox Width="250"
+                  Margin="8"
+                  HorizontalAlignment="Left"
+                  Header="General"
+                  Style="{StaticResource GroupBoxStyle}">
+            <CheckBox Content="进程退出时自动关闭"
+                      IsChecked="{Binding Settings.Current.AutoCloseOnProcessExit}" />
+        </GroupBox>
         <WrapPanel>
             <GroupBox Header="应用拾取覆盖层">
                 <local:OverlayView DataContext="{Binding Settings.Current.PickOverlay}" />
