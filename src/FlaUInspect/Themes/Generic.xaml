@@ -14,5 +14,6 @@
         <ResourceDictionary Source="/Controls/ToolTipStyle.xaml" />
         <ResourceDictionary Source="/Controls/PatternExpanderStyle.xaml" />
         <ResourceDictionary Source="/Controls/GroupStyle.xaml" />
+        <ResourceDictionary Source="/Controls/ScrollBars.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

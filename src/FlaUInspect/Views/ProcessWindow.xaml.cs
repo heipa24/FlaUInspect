@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media.Animation;
 using FlaUI.Core.AutomationElements;
+using FlaUInspect.Core;
 using FlaUInspect.ViewModels;
 using Button = System.Windows.Controls.Button;
 using ToggleButton = System.Windows.Controls.Primitives.ToggleButton;
@@ -14,6 +16,11 @@ public partial class ProcessWindow : Window {
         InitializeComponent();
         Closed += ProcessWindow_Closed;
         Loaded += MainWindow_Loaded;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e) {
+        base.OnSourceInitialized(e);
+        WindowThemeHelper.ApplyTheme(this, App.IsDarkTheme);
     }
 
     private void MainWindow_Loaded(object sender, EventArgs e) {

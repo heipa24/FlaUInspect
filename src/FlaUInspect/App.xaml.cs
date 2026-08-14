@@ -16,6 +16,8 @@ public partial class App {
     public static IServiceProvider Services { get; private set; } = null!;
     public static FlaUiAppOptions FlaUiAppOptions { get; } = new ();
 
+    public static bool IsDarkTheme { get; private set; } = true;
+
     public static InternalLogger Logger { get; } = new ();
 
     protected override void OnStartup(StartupEventArgs e) {
@@ -124,6 +126,8 @@ public partial class App {
     }
 
     private static void SetTheme(FlaUiAppSettings settings) {
+        IsDarkTheme = settings.Theme == "Dark";
+
         ResourceDictionary newTheme = new ();
 
         switch (settings.Theme) {
@@ -146,5 +150,10 @@ public partial class App {
 
         // Add the new theme dictionary
         Current.Resources.MergedDictionaries.Add(newTheme);
+
+        // Apply DWM window frame theme to all open windows
+        foreach (Window window in Current.Windows) {
+            WindowThemeHelper.ApplyTheme(window, IsDarkTheme);
+        }
     }
 }

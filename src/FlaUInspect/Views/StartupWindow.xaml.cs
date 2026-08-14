@@ -71,6 +71,8 @@ public partial class StartupWindow {
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
         IntPtr hMenu = GetSystemMenu(hwnd, false);
         RemoveMenu(hMenu, SC_CLOSE, MF_BYCOMMAND);
+
+        WindowThemeHelper.ApplyTheme(this, App.IsDarkTheme);
     }
 
     private void PickWindowButton_PreviewMouseDown(object sender, MouseButtonEventArgs e) {
