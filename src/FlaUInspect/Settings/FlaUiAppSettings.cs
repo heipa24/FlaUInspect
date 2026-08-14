@@ -6,7 +6,7 @@ public class FlaUiAppSettings : ObservableObject, ICloneable {
     private OverlaySettings? _hoverOverlay = new ();
     private OverlaySettings? _pickOverlay = new ();
     private OverlaySettings? _selectionOverlay = new ();
-    private string _theme = "Light";
+    private string _theme = "Dark";
     public string Theme {
         get => _theme;
         set => SetProperty(ref _theme, value);

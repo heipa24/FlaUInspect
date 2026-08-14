@@ -5,13 +5,13 @@
         #2B2D30
     </Color>
     <Color x:Key="PrimaryHoverColor">
-        #555659
+        #3A3D42
     </Color>
     <Color x:Key="PrimaryPressedColor">
-        #7f8182
+        #4A4D52
     </Color>
     <Color x:Key="PrimaryDisabledColor">
-        #a9a9a9
+        #6E7176
     </Color>
 
     <Color x:Key="PrimaryBorderColor">
@@ -26,7 +26,7 @@
     </Color>
 
     <Color x:Key="SecondaryColor">
-        #555659
+        #3A3D42
     </Color>
     <Color x:Key="AccentColor">
         #007ACC
@@ -65,11 +65,11 @@
                      Color="{DynamicResource DisabledTextColor}" />
 
     <SolidColorBrush x:Key="SuccessBrush"
-                     Color="#6CCB5F" />
+                     Color="#3E7A3B" />
     <SolidColorBrush x:Key="InactiveSelectionBrush"
-                     Color="#3F3F46" />
+                     Color="#33333A" />
     <SolidColorBrush x:Key="ToolTipBackgroundBrush"
-                     Color="#2D2D30" />
+                     Color="#252528" />
 
     <SolidColorBrush x:Key="SecondaryBrush"
                      Color="{DynamicResource SecondaryColor}" />
