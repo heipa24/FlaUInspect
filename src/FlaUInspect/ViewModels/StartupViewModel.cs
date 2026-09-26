@@ -12,7 +12,6 @@ using FlaUI.UIA3;
 using FlaUInspect.Core;
 using FlaUInspect.Settings;
 using Microsoft.Extensions.DependencyInjection;
-using Application = System.Windows.Application;
 
 namespace FlaUInspect.ViewModels;
 
@@ -152,15 +151,21 @@ public class StartupViewModel : ObservableObject {
     }
 
     private async Task<IntPtr> PickWindowAsync(CancellationToken ctsToken) {
-        Cursor? previousCursor = Mouse.OverrideCursor;
-        Mouse.OverrideCursor = Cursors.Cross;
+        using PickCursorSession _ = PickCursorSession.Begin();
 
         try {
             return await WaitForMouseClickWindowAsync(ctsToken);
         } catch (OperationCanceledException) {
             // canceled - ignore
         } finally {
-            Application.Current.Dispatcher.Invoke(() => Mouse.OverrideCursor = previousCursor);
+            // 取消/超时也要关掉高亮框：残留的本进程置顶框会抢走后续手势的 WindowFromPoint 命中
+            try {
+                _topWindowOverlay?.Dispose();
+            } catch {
+                // ignored
+            }
+            _topWindowOverlay = null;
+            _topWindowUnderCursor = null;
         }
         return IntPtr.Zero;
     }

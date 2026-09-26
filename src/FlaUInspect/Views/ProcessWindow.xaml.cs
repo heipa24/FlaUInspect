@@ -94,10 +94,15 @@ public partial class ProcessWindow : Window {
         (Application.Current.MainWindow as StartupWindow)?.Show();
     }
 
-    /// <summary>必须在 PreviewMouseDown 装钩子：此时 ButtonBase 尚未捕获鼠标，同一次按压落在目标控件上的 WM_LBUTTONUP 才听得到。</summary>
+    /// <summary>
+    /// 必须在 PreviewMouseDown 装钩子：同一次按压落在目标控件上的 WM_LBUTTONUP 才听得到。
+    /// Handled 掉是让 ButtonBase 不参与按压与捕获——按钮在命令一开始就被置为禁用，由它捕获既不可靠，
+    /// 也会在指针出窗口时丢掉十字光标；指针捕获改由 PickCursorSession 挂在宿主 Window 上。
+    /// </summary>
     private void PickElementButton_PreviewMouseDown(object sender, MouseButtonEventArgs e) {
         if (sender is Button { Command: { } command } && command.CanExecute(null)) {
             command.Execute(null);
+            e.Handled = true;
         }
     }
 

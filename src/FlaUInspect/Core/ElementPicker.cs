@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Windows.Input;
 using System.Windows.Threading;
 using FlaUI.Core;
 using FlaUInspect.Core.Logger;
@@ -34,7 +33,7 @@ public sealed class ElementPicker : IDisposable {
     private TaskCompletionSource<Point?>? _tcs;
     private CancellationTokenSource? _cts;
     private ElementOverlay? _overlay;
-    private Cursor? _previousCursor;
+    private PickCursorSession? _session;
     private Rectangle _candidateRect = Rectangle.Empty;
     private Point _latestPoint;
     private bool _latestPointValid;
@@ -71,8 +70,7 @@ public sealed class ElementPicker : IDisposable {
         _latestPointValid = false;
         Volatile.Write(ref _resolveScheduled, 0);
 
-        _previousCursor = Mouse.OverrideCursor;
-        Mouse.OverrideCursor = Cursors.Cross;
+        _session = PickCursorSession.Begin();
         Interlocked.Exchange(ref _armed, 1);
 
         using CancellationTokenSource cts = new ();
@@ -301,9 +299,11 @@ public sealed class ElementPicker : IDisposable {
         ClearOverlay();
 
         try {
-            Mouse.OverrideCursor = _previousCursor;
-        } catch { }
-        _previousCursor = null;
+            _session?.Dispose();
+        } catch {
+            // ignored
+        }
+        _session = null;
     }
 
     [DllImport("user32.dll")]

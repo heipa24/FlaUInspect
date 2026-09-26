@@ -75,9 +75,11 @@ public partial class StartupWindow {
         WindowThemeHelper.ApplyTheme(this, App.IsDarkTheme);
     }
 
+    /// <summary>Handled 掉是让 ButtonBase 不参与按压与捕获——按钮在命令一开始就被置为禁用，由它捕获不可靠；指针捕获由 PickCursorSession 挂在宿主 Window 上。</summary>
     private void PickWindowButton_PreviewMouseDown(object sender, MouseButtonEventArgs e) {
         if (sender is Button { Command: { } command } && command.CanExecute(null)) {
             command.Execute(null);
+            e.Handled = true;
         }
     }
 
