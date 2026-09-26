@@ -35,6 +35,7 @@ public class ProcessViewModel : ObservableObject {
     private ElementViewModel? _temporaryHoverNode;
     private AutomationElement? _lastHoveredElement;
     private Process? _monitoredProcess;
+    private ElementPicker? _elementPicker;
 
     // ── Search state ──────────────────────────────────────────────────────────
     private int _lastFoundLoadedIndex = -1;
@@ -105,9 +106,34 @@ public class ProcessViewModel : ObservableObject {
             CopiedNotificationCurrentElementSaveStateRequested?.Invoke();
         });
 
+        _elementPicker = new ElementPicker(_automation,
+                                           _processId,
+                                           () => App.FlaUiAppOptions.PickOverlay(),
+                                           _logger);
+
+        PickElementCommand = new AsyncRelayCommand(async () => {
+                                                       ElementPicker? picker = _elementPicker;
+
+                                                       if (_rootElement == null || picker == null) {
+                                                           return;
+                                                       }
+
+                                                       AutomationElement? picked = await picker.PickAsync();
+
+                                                       // 取消、超时或在非目标进程上释放：保持现状不动树。
+                                                       if (picked == null) {
+                                                           return;
+                                                       }
+
+                                                       ElementToSelectChanged(picked);
+                                                   },
+                                                   () => !IsSearching);
+
         ClosingCommand = new RelayCommand(_ => {
             try { HoverManager.RemoveListener(_windowHandle); } catch { }
             try { _trackHighlighterOverlay?.Dispose(); } catch { }
+            try { _elementPicker?.Dispose(); } catch { }
+            _elementPicker = null;
             try { _focusTrackingMode?.Stop(); } catch { }
             _focusTrackingMode = null;
             try { _monitoredProcess?.Dispose(); } catch { }
@@ -216,6 +242,7 @@ public class ProcessViewModel : ObservableObject {
     public ICommand RefreshElementsCommand { get; }
     public ICommand CaptureSelectedItemCommand { get; }
     public ICommand CurrentElementSaveStateCommand { get; }
+    public ICommand PickElementCommand { get; }
     public ICommand CopyDetailsToClipboardCommand { get; }
     public ICommand CopyXPathToClipboardCommand { get; }
 

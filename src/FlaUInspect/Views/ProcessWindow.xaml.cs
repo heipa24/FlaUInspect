@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -91,6 +92,13 @@ public partial class ProcessWindow : Window {
 
     private void SelectWindowClick(object sender, RoutedEventArgs e) {
         (Application.Current.MainWindow as StartupWindow)?.Show();
+    }
+
+    /// <summary>必须在 PreviewMouseDown 装钩子：此时 ButtonBase 尚未捕获鼠标，同一次按压落在目标控件上的 WM_LBUTTONUP 才听得到。</summary>
+    private void PickElementButton_PreviewMouseDown(object sender, MouseButtonEventArgs e) {
+        if (sender is Button { Command: { } command } && command.CanExecute(null)) {
+            command.Execute(null);
+        }
     }
 
     private void TreeView_OnSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e) {

@@ -150,6 +150,19 @@
                     Background="Transparent"
                     BorderBrush="Transparent" />
 
+            <Button Command="{Binding PickElementCommand}"
+                    PreviewMouseDown="PickElementButton_PreviewMouseDown"
+                    Style="{StaticResource RibbonButtonStyle}">
+                <ButtonBase.ToolTip>
+                    <TextBlock>
+                        查找元素。<LineBreak />
+                        按住左键从本按钮拖拽到目标控件上释放，在树中定位该控件。</TextBlock>
+                </ButtonBase.ToolTip>
+                <Viewbox Style="{StaticResource ViewBoxStyle}">
+                    <ContentControl Content="{StaticResource PickApplicationIcon}" />
+                </Viewbox>
+            </Button>
+
             <RadioButton GroupName="SelectionMode"
                          IsChecked="{Binding EnableHoverMode}"
                          Style="{StaticResource ProcessRadioButtonStyle}">
