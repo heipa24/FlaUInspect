@@ -31,7 +31,8 @@ public class StartupViewModel : ObservableObject {
     private AutomationElement? _topWindowUnderCursor;
 
     public StartupViewModel() {
-        IsWindowedOnly = true;
+        // 默认展示全部顶层元素，勾选后才过滤出 ControlType.Window 的条目
+        IsWindowedOnly = false;
         RefreshCommand = new AsyncRelayCommand(async () => {
             await Init();
         });
