@@ -32,7 +32,9 @@ public partial class App {
         ApplyAppOption(flaUiAppSettings);
 
         //InternalLogger logger = new ();
-        Current.ShutdownMode = ShutdownMode.OnMainWindowClose;
+        // 应用同时存在启动窗口与检查窗口，退出统一由 StartupWindow 负责：
+        // 关闭检查窗口只回到启动窗口，不会结束进程。
+        Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         StartupViewModel startupViewModel = new ();
         StartupWindow startupWindow = new (Logger) { DataContext = startupViewModel };
         Current.MainWindow = startupWindow;

@@ -1,10 +1,10 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
@@ -20,10 +20,6 @@ namespace FlaUInspect.Views;
 
 public partial class StartupWindow {
 
-    private const int GWL_STYLE = -16;
-    private const int WS_SYSMENU = 0x80000;
-    private const int MF_BYCOMMAND = 0x00000000;
-    private const int SC_CLOSE = 0xF060;
     private const string DefaultHintText = "双击使用所选 UIA 打开。";
     private readonly InternalLogger _logger;
     private DispatcherTimer? _hintResetTimer;
@@ -67,19 +63,34 @@ public partial class StartupWindow {
         }
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetSystemMenu(IntPtr hWnd, bool bRevert);
-
-    [DllImport("user32.dll")]
-    private static extern bool RemoveMenu(IntPtr hMenu, uint uPosition, uint uFlags);
-
     protected override void OnSourceInitialized(EventArgs e) {
         base.OnSourceInitialized(e);
-        IntPtr hwnd = new WindowInteropHelper(this).Handle;
-        IntPtr hMenu = GetSystemMenu(hwnd, false);
-        RemoveMenu(hMenu, SC_CLOSE, MF_BYCOMMAND);
-
         WindowThemeHelper.ApplyTheme(this, App.IsDarkTheme);
+    }
+
+    /// <summary>
+    /// 与窗口内“关闭”按钮保持一致：还有检查窗口时不结束进程，只隐藏启动窗口；
+    /// 仅剩启动窗口时才真正关闭（由 OnClosed 统一退出应用）。
+    /// </summary>
+    protected override void OnClosing(CancelEventArgs e) {
+        base.OnClosing(e);
+
+        if (!e.Cancel && Application.Current.Windows.Count > 1) {
+            e.Cancel = true;
+            Hide();
+        }
+    }
+
+    /// <summary>
+    /// ShutdownMode 为 OnExplicitShutdown，启动窗口是应用唯一的退出入口：
+    /// 标题栏关闭按钮、Alt+F4 与窗口内的“关闭”按钮最终都会走到这里。
+    /// </summary>
+    protected override void OnClosed(EventArgs e) {
+        base.OnClosed(e);
+
+        if (!Dispatcher.HasShutdownStarted) {
+            Application.Current.Shutdown();
+        }
     }
 
     /// <summary>Handled 掉是让 ButtonBase 不参与按压与捕获——按钮在命令一开始就被置为禁用，由它捕获不可靠；指针捕获由 PickCursorSession 挂在宿主 Window 上。</summary>

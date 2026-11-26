@@ -79,15 +79,24 @@ public partial class ProcessWindow : Window {
     }
 
     private void ProcessWindow_Closed(object? sender, EventArgs e) {
-        if (Application.Current.Windows.Count == 1 && Application.Current.MainWindow is StartupWindow startupWindow) {
-            if (DataContext is ProcessViewModel processViewModel) {
-                if (processViewModel.ClosingCommand.CanExecute(DataContext)) {
-                    processViewModel.ClosingCommand.Execute(DataContext);
-                }
+        if (DataContext is ProcessViewModel processViewModel) {
+            if (processViewModel.ClosingCommand.CanExecute(DataContext)) {
+                processViewModel.ClosingCommand.Execute(DataContext);
             }
-            startupWindow.Show();
-            (startupWindow.DataContext as StartupViewModel)?.RefreshCommand.Execute(null);
         }
+
+        // 应用使用 OnExplicitShutdown，关闭检查窗口不会结束进程。
+        // 只有在最后一个检查窗口关闭时才回到启动窗口；还有其它检查窗口时保持原状。
+        if (Application.Current.Dispatcher.HasShutdownStarted) return;
+        if (Application.Current.Windows.OfType<ProcessWindow>().Any()) return;
+        if (Application.Current.MainWindow is not StartupWindow startupWindow) return;
+
+        if (startupWindow.WindowState == WindowState.Minimized) {
+            startupWindow.WindowState = WindowState.Normal;
+        }
+        startupWindow.Show();
+        startupWindow.Activate();
+        (startupWindow.DataContext as StartupViewModel)?.RefreshCommand.Execute(null);
     }
 
     private void SelectWindowClick(object sender, RoutedEventArgs e) {
@@ -166,14 +175,6 @@ public partial class ProcessWindow : Window {
             processViewModel?.ElementToSelectChanged(automationElement, true);
         } else if (expandToggleButton.IsChecked == false) {
             processViewModel.CollapseElement(elementViewModel);
-        }
-    }
-
-    private void ProcessWindowOnClosed(object? sender, EventArgs e) {
-        if (DataContext is ProcessViewModel processViewModel) {
-            if (processViewModel.ClosingCommand.CanExecute(DataContext)) {
-                processViewModel.ClosingCommand.Execute(DataContext);
-            }
         }
     }
 }
