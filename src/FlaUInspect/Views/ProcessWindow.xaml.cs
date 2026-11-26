@@ -14,6 +14,10 @@ using Window = System.Windows.Window;
 namespace FlaUInspect.Views;
 
 public partial class ProcessWindow : Window {
+
+    /// <summary>由被检查进程退出触发的自动关闭：回到启动窗口而不是退出应用。</summary>
+    private bool _closeForProcessExit;
+
     public ProcessWindow() {
         InitializeComponent();
         Closed += ProcessWindow_Closed;
@@ -42,16 +46,10 @@ public partial class ProcessWindow : Window {
     private void OnProcessExited() {
         if (!App.FlaUiAppOptions.AutoCloseOnProcessExit) return;
 
-        // Close() at Normal priority first; show StartupWindow at Background priority
-        // (Background = 4 < Normal = 9, so it runs AFTER Close and all its Closed-event handlers)
+        // 目标进程退出只关闭检查窗口并回到启动窗口，不结束应用；
+        // 用户主动关闭检查窗口（标题栏 X / Alt+F4）才完全退出。
+        _closeForProcessExit = true;
         Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Normal, () => Close());
-        Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, () => {
-            if (Application.Current.Windows.OfType<ProcessWindow>().Any()) return;
-            if (Application.Current.MainWindow is StartupWindow startupWindow) {
-                startupWindow.Show();
-                (startupWindow.DataContext as StartupViewModel)?.RefreshCommand.Execute(null);
-            }
-        });
     }
 
     private async void ShowCopiedNotification() {
@@ -85,9 +83,18 @@ public partial class ProcessWindow : Window {
             }
         }
 
-        // 应用使用 OnExplicitShutdown，关闭检查窗口不会结束进程。
-        // 只有在最后一个检查窗口关闭时才回到启动窗口；还有其它检查窗口时保持原状。
         if (Application.Current.Dispatcher.HasShutdownStarted) return;
+
+        if (_closeForProcessExit) {
+            ShowStartupWindow();
+            return;
+        }
+
+        // 用户关闭检查窗口（标题栏 X / Alt+F4 / 任务栏关闭）：整个应用直接退出。
+        Application.Current.Shutdown();
+    }
+
+    private static void ShowStartupWindow() {
         if (Application.Current.Windows.OfType<ProcessWindow>().Any()) return;
         if (Application.Current.MainWindow is not StartupWindow startupWindow) return;
 

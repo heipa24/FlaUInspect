@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -66,19 +65,6 @@ public partial class StartupWindow {
     protected override void OnSourceInitialized(EventArgs e) {
         base.OnSourceInitialized(e);
         WindowThemeHelper.ApplyTheme(this, App.IsDarkTheme);
-    }
-
-    /// <summary>
-    /// 与窗口内“关闭”按钮保持一致：还有检查窗口时不结束进程，只隐藏启动窗口；
-    /// 仅剩启动窗口时才真正关闭（由 OnClosed 统一退出应用）。
-    /// </summary>
-    protected override void OnClosing(CancelEventArgs e) {
-        base.OnClosing(e);
-
-        if (!e.Cancel && Application.Current.Windows.Count > 1) {
-            e.Cancel = true;
-            Hide();
-        }
     }
 
     /// <summary>
